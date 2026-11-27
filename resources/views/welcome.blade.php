@@ -32,8 +32,13 @@
         {{-- 06. Galeri Healing In Bontang --}}
         @include('public.content.secion6')
 
-        {{-- 08, 09, 10. Rekomendasi Penginapan, Kuliner, dan Oleh-Oleh --}}
-        @include('public.content.secion_rekomendasi')
+        {{-- 08, 09, 10. Rekomendasi Penginapan, Kuliner, dan Oleh-Oleh (Bisa diaktifkan/dinonaktifkan dari Admin) --}}
+        @php
+            $rekomSetting = \App\Models\RecommendationSetting::first();
+        @endphp
+        @if(!$rekomSetting || $rekomSetting->is_active)
+            @include('public.content.secion_rekomendasi')
+        @endif
 
         {{-- 11. Artikel Healing In Bontang --}}
         @include('public.content.secion5')

@@ -3,6 +3,11 @@
     $rawWa = $heroSetting->wa_link ?? '6281252118668';
     $waClean = preg_replace('/[^0-9]/', '', $rawWa);
     $waNumber = !empty($waClean) ? $waClean : '6281252118668';
+
+    $rekomSetting = \App\Models\RecommendationSetting::first();
+    $penginapans = \App\Models\Recommendation::active()->category('penginapan')->take(3)->get();
+    $kuliners = \App\Models\Recommendation::active()->category('kuliner')->take(3)->get();
+    $olehOlehs = \App\Models\Recommendation::active()->category('oleh-oleh')->take(3)->get();
 @endphp
 
 <style>
@@ -116,33 +121,39 @@
 
     .rekom-img-wrap {
         width: 100%;
-        height: 120px;
+        height: 130px;
         overflow: hidden;
         background: #f1f5f9;
         position: relative;
+        display: block;
     }
 
     .rekom-img-wrap img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        transition: transform 0.35s ease;
+    }
+
+    .rekom-card:hover .rekom-img-wrap img {
+        transform: scale(1.05);
     }
 
     .rekom-pill-sub {
         position: absolute;
         top: 8px;
         left: 8px;
-        background: rgba(15, 23, 42, 0.75);
+        background: rgba(15, 23, 42, 0.8);
         backdrop-filter: blur(4px);
         color: #ffffff;
         font-size: 0.68rem;
         font-weight: 700;
-        padding: 2px 8px;
-        border-radius: 4px;
+        padding: 3px 8px;
+        border-radius: 6px;
     }
 
     .rekom-card-body {
-        padding: 12px;
+        padding: 14px;
         display: flex;
         flex-direction: column;
         flex: 1;
@@ -157,6 +168,16 @@
         line-height: 1.3;
     }
 
+    .rekom-card-title a {
+        color: #0f172a;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .rekom-card-title a:hover {
+        color: #0284c7;
+    }
+
     .rekom-card-desc {
         font-size: 0.78rem;
         color: #64748b;
@@ -166,27 +187,55 @@
     }
 
     .rekom-meta-row {
-        font-size: 0.75rem;
+        font-size: 0.73rem;
         color: #0284c7;
         font-weight: 600;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
         display: flex;
         align-items: center;
         gap: 4px;
+    }
+
+    .rekom-actions-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-top: auto;
+    }
+
+    .btn-rekom-detail {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 7px 10px;
+        background: #f8fafc;
+        color: #0369a1;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-rekom-detail:hover {
+        background: #0284c7;
+        color: #ffffff;
+        border-color: #0284c7;
     }
 
     .btn-rekom-wa {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        width: 100%;
-        padding: 8px 12px;
+        gap: 4px;
+        padding: 7px 10px;
         background: #f0fdf4;
         color: #15803d;
         border: 1px solid #bbf7d0;
         border-radius: 8px;
-        font-size: 0.78rem;
+        font-size: 0.74rem;
         font-weight: 700;
         text-decoration: none;
         transition: all 0.2s ease;
@@ -198,8 +247,32 @@
         border-color: #16a34a;
     }
 
-    .btn-rekom-wa svg {
-        flex-shrink: 0;
+    /* Bottom Button to View Full Catalog Page */
+    .rekom-bottom-cta {
+        margin-top: 24px;
+        text-align: center;
+    }
+
+    .btn-rekom-catalog {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 22px;
+        background: #0284c7;
+        color: #ffffff;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+    }
+
+    .btn-rekom-catalog:hover {
+        background: #0369a1;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3);
     }
 
     @media (max-width: 640px) {
@@ -209,28 +282,11 @@
 
         .rekom-grid {
             grid-template-columns: 1fr;
-            gap: 10px;
-        }
-
-        .rekom-card {
-            flex-direction: row;
+            gap: 12px;
         }
 
         .rekom-img-wrap {
-            width: 110px;
-            height: auto;
-            flex-shrink: 0;
-        }
-
-        .rekom-card-body {
-            padding: 10px;
-        }
-
-        .rekom-card-desc {
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
+            height: 150px;
         }
     }
 </style>
@@ -239,9 +295,17 @@
     <div class="container-rekomendasi">
         {{-- Section Header --}}
         <div class="rekom-header" data-aos="fade-up">
-            <span class="rekom-badge">{{ __('Pusat Informasi Bontang') }}</span>
-            <h2 class="rekom-title">{{ __('Rekomendasi Terbaik di') }} <span>{{ __('Kota Bontang') }}</span></h2>
-            <p class="rekom-subtitle">{{ __('Temukan referensi penginapan nyaman, kuliner khas lezat, dan sentra oleh-oleh untuk melengkapi liburan Anda.') }}</p>
+            <span class="rekom-badge">{{ $rekomSetting->badge ?? __('Pusat Informasi Bontang') }}</span>
+            <h2 class="rekom-title">
+                @if($rekomSetting && !empty($rekomSetting->title))
+                    {{ $rekomSetting->title }}
+                @else
+                    {{ __('Rekomendasi Terbaik di') }} <span>{{ __('Kota Bontang') }}</span>
+                @endif
+            </h2>
+            <p class="rekom-subtitle">
+                {{ $rekomSetting->subtitle ?? __('Temukan referensi penginapan nyaman, kuliner khas lezat, dan sentra oleh-oleh untuk melengkapi liburan Anda.') }}
+            </p>
         </div>
 
         {{-- 3 Tab Switcher --}}
@@ -254,196 +318,129 @@
         {{-- Panel 1: Penginapan --}}
         <div id="rekom-panel-penginapan" class="rekom-panel-box">
             <div class="rekom-grid">
-                {{-- 1. Hotel Grand Equator --}}
-                <div class="rekom-card">
-                    <div class="rekom-img-wrap">
-                        <img src="{{ asset('images/kapal.jpg') }}" alt="Hotel Grand Equator Bontang" loading="lazy">
-                        <span class="rekom-pill-sub">Hotel Berbintang</span>
-                    </div>
-                    <div class="rekom-card-body">
-                        <h3 class="rekom-card-title">Hotel Grand Equator</h3>
-                        <p class="rekom-card-desc">Fasilitas lengkap, pemandangan bukit asri, dan kolam renang di kawasan tenang Bontang.</p>
-                        <div class="rekom-meta-row">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            <span>Jl. Pupuk Raya, Bontang</span>
-                        </div>
-                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20penginapan%20Hotel%20Grand%20Equator%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
-                            <span>{{ __('Info lebih detail di WA') }}</span>
+                @forelse($penginapans as $item)
+                    <div class="rekom-card" data-aos="fade-up">
+                        <a href="{{ route('recommendations.show', $item->slug) }}" class="rekom-img-wrap">
+                            <img src="{{ $item->image ? asset('storage/' . $item->image) : asset('images/kapal.jpg') }}" alt="{{ $item->title }}" loading="lazy">
+                            @if($item->badge)
+                                <span class="rekom-pill-sub">{{ $item->badge }}</span>
+                            @endif
                         </a>
-                    </div>
-                </div>
-
-                {{-- 2. Homestay Kampung Malahing --}}
-                <div class="rekom-card">
-                    <div class="rekom-img-wrap">
-                        <img src="{{ asset('images/kapal.jpg') }}" alt="Homestay Kampung Malahing" loading="lazy">
-                        <span class="rekom-pill-sub">Homestay Terapung</span>
-                    </div>
-                    <div class="rekom-card-body">
-                        <h3 class="rekom-card-title">Homestay Malahing</h3>
-                        <p class="rekom-card-desc">Sensasi menginap di perkampungan atas air dengan suasana malam laut yang tenang dan ramah.</p>
-                        <div class="rekom-meta-row">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            <span>Perkampungan Atas Air Malahing</span>
+                        <div class="rekom-card-body">
+                            <h3 class="rekom-card-title">
+                                <a href="{{ route('recommendations.show', $item->slug) }}">{{ $item->title }}</a>
+                            </h3>
+                            <p class="rekom-card-desc">{{ $item->short_description }}</p>
+                            @if($item->location)
+                                <div class="rekom-meta-row">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                    <span>{{ $item->location }}</span>
+                                </div>
+                            @endif
+                            <div class="rekom-actions-row">
+                                <a href="{{ route('recommendations.show', $item->slug) }}" class="btn-rekom-detail">
+                                    <span>{{ __('Detail') }}</span>
+                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                                </a>
+                                <a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Halo Healing In Bontang, info lebih detail rekomendasi ' . $item->title . ' yuk') }}" class="btn-rekom-wa" target="_blank" rel="noopener">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
+                                    <span>{{ __('Tanya WA') }}</span>
+                                </a>
+                            </div>
                         </div>
-                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20penginapan%20Homestay%20Malahing%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
-                            <span>{{ __('Info lebih detail di WA') }}</span>
-                        </a>
                     </div>
-                </div>
-
-                {{-- 3. Hotel Bintang Sintuk --}}
-                <div class="rekom-card">
-                    <div class="rekom-img-wrap">
-                        <img src="{{ asset('images/kapal.jpg') }}" alt="Hotel Bintang Sintuk" loading="lazy">
-                        <span class="rekom-pill-sub">Hotel & Lapangan Golf</span>
-                    </div>
-                    <div class="rekom-card-body">
-                        <h3 class="rekom-card-title">Hotel Bintang Sintuk</h3>
-                        <p class="rekom-card-desc">Akses mudah, dekat kawasan industri dan pusat kota dengan lingkungan yang teduh dan nyaman.</p>
-                        <div class="rekom-meta-row">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            <span>Jl. Urea, Loktuan, Bontang</span>
-                        </div>
-                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20penginapan%20Hotel%20Bintang%20Sintuk%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
-                            <span>{{ __('Info lebih detail di WA') }}</span>
-                        </a>
-                    </div>
-                </div>
+                @empty
+                    <p style="text-align: center; color: #64748b; grid-column: 1 / -1;">{{ __('Belum ada rekomendasi penginapan.') }}</p>
+                @endforelse
             </div>
         </div>
 
         {{-- Panel 2: Kuliner --}}
         <div id="rekom-panel-kuliner" class="rekom-panel-box" style="display: none;">
             <div class="rekom-grid">
-                {{-- 1. Gammi Bawis Bontang Kuala --}}
-                <div class="rekom-card">
-                    <div class="rekom-img-wrap">
-                        <img src="{{ asset('images/kapal.jpg') }}" alt="Gami Bawis Khas Bontang" loading="lazy">
-                        <span class="rekom-pill-sub">Kuliner Legendaris</span>
-                    </div>
-                    <div class="rekom-card-body">
-                        <h3 class="rekom-card-title">Gami Bawis Khas Bontang</h3>
-                        <p class="rekom-card-desc">Ikan bawis segar dimasak di atas cobek tanah liat panas dengan sambal gami tomat khas Bontang.</p>
-                        <div class="rekom-meta-row">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            <span>Sentra Kuliner Bontang Kuala</span>
-                        </div>
-                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20kuliner%20Gami%20Bawis%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
-                            <span>{{ __('Info lebih detail di WA') }}</span>
+                @forelse($kuliners as $item)
+                    <div class="rekom-card" data-aos="fade-up">
+                        <a href="{{ route('recommendations.show', $item->slug) }}" class="rekom-img-wrap">
+                            <img src="{{ $item->image ? asset('storage/' . $item->image) : asset('images/kapal.jpg') }}" alt="{{ $item->title }}" loading="lazy">
+                            @if($item->badge)
+                                <span class="rekom-pill-sub">{{ $item->badge }}</span>
+                            @endif
                         </a>
-                    </div>
-                </div>
-
-                {{-- 2. Seafood Tanjung Limau --}}
-                <div class="rekom-card">
-                    <div class="rekom-img-wrap">
-                        <img src="{{ asset('images/kapal.jpg') }}" alt="Seafood Segar Tanjung Limau" loading="lazy">
-                        <span class="rekom-pill-sub">Seafood Segar</span>
-                    </div>
-                    <div class="rekom-card-body">
-                        <h3 class="rekom-card-title">Seafood Tanjung Limau</h3>
-                        <p class="rekom-card-desc">Aneka kepiting, udang, dan ikan bakar segar hasil tangkapan nelayan lokal harian.</p>
-                        <div class="rekom-meta-row">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            <span>Pesisir Tanjung Limau</span>
+                        <div class="rekom-card-body">
+                            <h3 class="rekom-card-title">
+                                <a href="{{ route('recommendations.show', $item->slug) }}">{{ $item->title }}</a>
+                            </h3>
+                            <p class="rekom-card-desc">{{ $item->short_description }}</p>
+                            @if($item->location)
+                                <div class="rekom-meta-row">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                    <span>{{ $item->location }}</span>
+                                </div>
+                            @endif
+                            <div class="rekom-actions-row">
+                                <a href="{{ route('recommendations.show', $item->slug) }}" class="btn-rekom-detail">
+                                    <span>{{ __('Detail') }}</span>
+                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                                </a>
+                                <a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Halo Healing In Bontang, info lebih detail rekomendasi kuliner ' . $item->title . ' yuk') }}" class="btn-rekom-wa" target="_blank" rel="noopener">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
+                                    <span>{{ __('Tanya WA') }}</span>
+                                </a>
+                            </div>
                         </div>
-                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20kuliner%20Seafood%20Tanjung%20Limau%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
-                            <span>{{ __('Info lebih detail di WA') }}</span>
-                        </a>
                     </div>
-                </div>
-
-                {{-- 3. Cafe & Resto Pesisir --}}
-                <div class="rekom-card">
-                    <div class="rekom-img-wrap">
-                        <img src="{{ asset('images/kapal.jpg') }}" alt="Cafe & Tempat Nongkrong Santai" loading="lazy">
-                        <span class="rekom-pill-sub">Nongkrong & Sunset</span>
-                    </div>
-                    <div class="rekom-card-body">
-                        <h3 class="rekom-card-title">Cafe Pesisir Bontang</h3>
-                        <p class="rekom-card-desc">Tempat santai menikmati kopi dan camilan sore sambil memandangi matahari terbenam di teluk Bontang.</p>
-                        <div class="rekom-meta-row">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            <span>Kawasan Pesisir Bontang</span>
-                        </div>
-                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20kuliner%20Cafe%20Pesisir%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
-                            <span>{{ __('Info lebih detail di WA') }}</span>
-                        </a>
-                    </div>
-                </div>
+                @empty
+                    <p style="text-align: center; color: #64748b; grid-column: 1 / -1;">{{ __('Belum ada rekomendasi kuliner.') }}</p>
+                @endforelse
             </div>
         </div>
 
         {{-- Panel 3: Oleh-Oleh --}}
         <div id="rekom-panel-oleh-oleh" class="rekom-panel-box" style="display: none;">
             <div class="rekom-grid">
-                {{-- 1. Amplang Khas Bontang --}}
-                <div class="rekom-card">
-                    <div class="rekom-img-wrap">
-                        <img src="{{ asset('images/kapal.jpg') }}" alt="Amplang Ikan Khas Bontang" loading="lazy">
-                        <span class="rekom-pill-sub">Oleh-Oleh Khas</span>
-                    </div>
-                    <div class="rekom-card-body">
-                        <h3 class="rekom-card-title">Amplang Ikan Tenggiri</h3>
-                        <p class="rekom-card-desc">Kerupuk kuku macan dan amplang gurih renyah dibuat dari daging ikan tenggiri segar berkualitas.</p>
-                        <div class="rekom-meta-row">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            <span>Sentra Oleh-Oleh Bontang Kuala</span>
-                        </div>
-                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20oleh-oleh%20Amplang%20Ikan%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
-                            <span>{{ __('Info lebih detail di WA') }}</span>
+                @forelse($olehOlehs as $item)
+                    <div class="rekom-card" data-aos="fade-up">
+                        <a href="{{ route('recommendations.show', $item->slug) }}" class="rekom-img-wrap">
+                            <img src="{{ $item->image ? asset('storage/' . $item->image) : asset('images/kapal.jpg') }}" alt="{{ $item->title }}" loading="lazy">
+                            @if($item->badge)
+                                <span class="rekom-pill-sub">{{ $item->badge }}</span>
+                            @endif
                         </a>
-                    </div>
-                </div>
-
-                {{-- 2. Olahan Rumput Laut Malahing --}}
-                <div class="rekom-card">
-                    <div class="rekom-img-wrap">
-                        <img src="{{ asset('images/kapal.jpg') }}" alt="Olahan Rumput Laut Malahing" loading="lazy">
-                        <span class="rekom-pill-sub">Produk UMKM Pesisir</span>
-                    </div>
-                    <div class="rekom-card-body">
-                        <h3 class="rekom-card-title">Olahan Rumput Laut</h3>
-                        <p class="rekom-card-desc">Sirup, dodol, dan keripik rumput laut hasil budidaya mandiri warga perkampungan terapung Malahing.</p>
-                        <div class="rekom-meta-row">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            <span>Galeri UMKM Malahing</span>
+                        <div class="rekom-card-body">
+                            <h3 class="rekom-card-title">
+                                <a href="{{ route('recommendations.show', $item->slug) }}">{{ $item->title }}</a>
+                            </h3>
+                            <p class="rekom-card-desc">{{ $item->short_description }}</p>
+                            @if($item->location)
+                                <div class="rekom-meta-row">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                    <span>{{ $item->location }}</span>
+                                </div>
+                            @endif
+                            <div class="rekom-actions-row">
+                                <a href="{{ route('recommendations.show', $item->slug) }}" class="btn-rekom-detail">
+                                    <span>{{ __('Detail') }}</span>
+                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                                </a>
+                                <a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Halo Healing In Bontang, info lebih detail rekomendasi oleh-oleh ' . $item->title . ' yuk') }}" class="btn-rekom-wa" target="_blank" rel="noopener">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
+                                    <span>{{ __('Tanya WA') }}</span>
+                                </a>
+                            </div>
                         </div>
-                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20oleh-oleh%20Rumput%20Laut%20Malahing%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
-                            <span>{{ __('Info lebih detail di WA') }}</span>
-                        </a>
                     </div>
-                </div>
-
-                {{-- 3. Souvenir & Kerajinan Khas --}}
-                <div class="rekom-card">
-                    <div class="rekom-img-wrap">
-                        <img src="{{ asset('images/kapal.jpg') }}" alt="Souvenir & Kerajinan Tangan" loading="lazy">
-                        <span class="rekom-pill-sub">Cinderamata Wisata</span>
-                    </div>
-                    <div class="rekom-card-body">
-                        <h3 class="rekom-card-title">Souvenir & Cinderamata</h3>
-                        <p class="rekom-card-desc">Kaos wisata Bontang, gantungan kunci bahari, kerajinan manik, dan kain batik khas pesisir Bontang.</p>
-                        <div class="rekom-meta-row">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            <span>Pasar Senggol & Pusat Kota</span>
-                        </div>
-                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20oleh-oleh%20Souvenir%20Bontang%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
-                            <span>{{ __('Info lebih detail di WA') }}</span>
-                        </a>
-                    </div>
-                </div>
+                @empty
+                    <p style="text-align: center; color: #64748b; grid-column: 1 / -1;">{{ __('Belum ada rekomendasi oleh-oleh.') }}</p>
+                @endforelse
             </div>
+        </div>
+
+        {{-- Bottom CTA Button to Dedicated Catalog Page --}}
+        <div class="rekom-bottom-cta" data-aos="fade-up">
+            <a href="{{ route('recommendations.index') }}" class="btn-rekom-catalog">
+                <span>{{ __('Jelajahi Semua Rekomendasi Bontang') }}</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
         </div>
     </div>
 </section>

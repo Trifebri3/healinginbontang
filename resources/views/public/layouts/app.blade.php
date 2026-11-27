@@ -21,6 +21,7 @@
 
 <!-- Canonical URL -->
 <link rel="canonical" href="{{ url()->current() }}">
+<link rel="alternate" type="text/plain" title="LLMs.txt" href="{{ url('/llms.txt') }}">
 
 <!-- Favicon & Mobile Icons -->
 <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">

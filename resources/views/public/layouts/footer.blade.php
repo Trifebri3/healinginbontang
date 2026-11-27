@@ -167,6 +167,13 @@
                     <li><a href="{{ url('/#home') }}">{{ __('Home') }}</a></li>
                     <li><a href="{{ route('packages.index') }}">{{ __('Paket Wisata') }}</a></li>
                     <li><a href="{{ route('destinations.index') }}">{{ __('Destinasi Wisata') }}</a></li>
+                    @php
+                        $rekomSetting = \App\Models\RecommendationSetting::first();
+                        $showRekom = !$rekomSetting || $rekomSetting->is_active;
+                    @endphp
+                    @if($showRekom)
+                        <li><a href="{{ route('recommendations.index') }}">{{ __('Rekomendasi Bontang') }}</a></li>
+                    @endif
                     <li><a href="{{ route('galleries.index') }}">{{ __('Galeri Foto') }}</a></li>
                     <li><a href="{{ route('posts.index') }}">{{ __('Artikel & Tips') }}</a></li>
                     <li><a href="{{ url('/#kontak') }}">{{ __('Kontak Kami') }}</a></li>

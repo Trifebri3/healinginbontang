@@ -25,6 +25,11 @@ Route::get('/packages', [TravelController::class, 'index'])->name('packages.inde
 // URL: /packages/explore-mangrove
 Route::get('/packages/{slug}', [TravelController::class, 'show'])->name('packages.show');
 
+// Rekomendasi Publik (Penginapan, Kuliner, Oleh-Oleh)
+use App\Http\Controllers\PublicRecommendationController;
+Route::get('/rekomendasi', [PublicRecommendationController::class, 'index'])->name('recommendations.index');
+Route::get('/rekomendasi/{slug}', [PublicRecommendationController::class, 'show'])->name('recommendations.show');
+
 
 
 Route::get('/', function () {
@@ -171,6 +176,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 });
 
+use App\Http\Controllers\Admin\RecommendationController as AdminRecommendationController;
+Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
+    Route::post('recommendations/setting', [AdminRecommendationController::class, 'updateSetting'])->name('recommendations.setting');
+    Route::get('recommendations/{id}/toggle', [AdminRecommendationController::class, 'toggleItem'])->name('recommendations.toggle');
+    Route::resource('recommendations', AdminRecommendationController::class);
+});
+
 /*
 |--------------------------------------------------------------------------
 | Authentication Routes
@@ -191,5 +203,35 @@ Route::get('/admin/testimonials', function () {
 })->middleware(['auth']);
 
 
+
+Route::get('/llms.txt', function () {
+    $path = public_path('llms.txt');
+    if (file_exists($path)) {
+        return response(file_get_contents($path), 200)
+            ->header('Content-Type', 'text/plain; charset=UTF-8')
+            ->header('Cache-Control', 'public, max-age=86400');
+    }
+    abort(404);
+});
+
+Route::get('/llms-full.txt', function () {
+    $path = public_path('llms-full.txt');
+    if (file_exists($path)) {
+        return response(file_get_contents($path), 200)
+            ->header('Content-Type', 'text/plain; charset=UTF-8')
+            ->header('Cache-Control', 'public, max-age=86400');
+    }
+    abort(404);
+});
+
+Route::get('/robots.txt', function () {
+    $path = public_path('robots.txt');
+    if (file_exists($path)) {
+        return response(file_get_contents($path), 200)
+            ->header('Content-Type', 'text/plain; charset=UTF-8')
+            ->header('Cache-Control', 'public, max-age=86400');
+    }
+    abort(404);
+});
 
 require __DIR__.'/auth.php';

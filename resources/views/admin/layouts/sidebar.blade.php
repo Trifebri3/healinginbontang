@@ -36,6 +36,11 @@
             </a>
         </li>
         <li>
+            <a href="{{ route('admin.recommendations.index') }}" class="{{ request()->routeIs('admin.recommendations.*') ? 'active' : '' }}">
+                Rekomendasi Wisata
+            </a>
+        </li>
+        <li>
             <a href="{{ route('admin.galleries.index') }}" class="{{ request()->routeIs('admin.galleries.*') ? 'active' : '' }}">
                 Galeri Foto
             </a>

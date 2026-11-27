@@ -4,6 +4,10 @@
     $headerWaClean = preg_replace('/[^0-9]/', '', $headerWa);
     $headerWaNumber = !empty($headerWaClean) ? $headerWaClean : '6281252118668';
 
+    // Status Rekomendasi (Bisa diaktifkan/dinonaktifkan dari Admin)
+    $rekomSetting = App\Models\RecommendationSetting::first();
+    $showRekom = !$rekomSetting || $rekomSetting->is_active;
+
     // Ambil data promo aktif untuk dropdown
     $activePromos = App\Models\Promo::where('is_active', true)
                                     ->where('end_date', '>', now())
@@ -48,6 +52,9 @@
                 <li><a href="{{ url('/#statistik') }}" class="nav-link" data-section="tentang">{{ __('Tentang Kami') }}</a></li>
                 <li><a href="{{ url('/#unit-kapal') }}" class="nav-link" data-section="unit-kapal">{{ __('Unit Kapal') }}</a></li>
                 <li><a href="{{ url('/#testimoni') }}" class="nav-link" data-section="testimoni">{{ __('Testimoni') }}</a></li>
+                @if($showRekom)
+                    <li><a href="{{ url('/#rekomendasi') }}" class="nav-link" data-section="rekomendasi">{{ __('Rekomendasi') }}</a></li>
+                @endif
                 <li><a href="{{ route('galleries.index') }}" class="nav-link">{{ __('Galeri') }}</a></li>
                 <li><a href="{{ route('posts.index') }}" class="nav-link">{{ __('Blog') }}</a></li>
                 <li><a href="{{ url('/#kontak') }}" class="nav-link" data-section="kontak">{{ __('Kontak') }}</a></li>
