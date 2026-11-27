@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agenticresourcediscovery.org/spec/v1.0/ai-catalog.json",
+  "name": "Healing in Bontang",
+  "description": "Layanan wisata bahari, paket snorkeling, tour operator, dan sewa kapal terpercaya di Kota Bontang, Kalimantan Timur.",
+  "url": "https://healinginbontang.com",
+  "api_version": "1.0",
+  "resources": [
+    {
+      "name": "Paket Wisata Bahari",
+      "type": "catalog",
+      "url": "https://healinginbontang.com/packages",
+      "description": "Daftar paket wisata bahari, snorkeling, penyeberangan Pulau Beras Basah, dan sewa kapal di Bontang."
+    },
+    {
+      "name": "Destinasi Wisata Bontang",
+      "type": "catalog",
+      "url": "https://healinginbontang.com/destinasi",
+      "description": "Panduan destinasi populer seperti Pulau Beras Basah, Pulau Segajah, dan Kampung Malahing."
+    },
+    {
+      "name": "LLMs Document",
+      "type": "documentation",
+      "url": "https://healinginbontang.com/llms.txt",
+      "description": "Dokumen ringkasan profil bisnis untuk LLM dan AI Agents."
+    },
+    {
+      "name": "Sitemap XML",
+      "type": "sitemap",
+      "url": "https://healinginbontang.com/sitemap.xml",
+      "description": "Peta situs XML seluruh halaman kanonikal website."
+    }
+  ]
+}

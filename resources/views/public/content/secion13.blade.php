@@ -1,3 +1,10 @@
+@php
+    $heroSetting = \App\Models\HeroSetting::first();
+    $rawWa = $heroSetting->wa_link ?? '6281252118668';
+    $waClean = preg_replace('/[^0-9]/', '', $rawWa);
+    $waContact = !empty($waClean) ? $waClean : '6281252118668';
+@endphp
+
 <style>
     /* --- CTA Closing: Super Seamless, Compact, No Emojis --- */
     .cta-closing-seamless {
@@ -129,7 +136,7 @@
                 {{ __('Kami siap membantu memberikan informasi dan menemani perjalanan wisata Anda di Kota Bontang. Tim kami siap merencanakan liburan terbaik Anda.') }}
             </p>
 
-            <a href="https://wa.me/6281252118668?text=Halo%20Healing%20In%20Bontang%2C%20saya%20ingin%20konsultasi%20paket%20wisata" class="btn-wa-compact" target="_blank" rel="noopener">
+            <a href="https://wa.me/{{ $waContact }}?text={{ urlencode(__('Halo Healing In Bontang, saya ingin konsultasi paket wisata')) }}" class="btn-wa-compact" target="_blank" rel="noopener">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path>
                 </svg>

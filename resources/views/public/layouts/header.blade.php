@@ -1,4 +1,9 @@
 @php
+    $heroSetting = App\Models\HeroSetting::first();
+    $headerWa = $heroSetting->wa_link ?? '6281252118668';
+    $headerWaClean = preg_replace('/[^0-9]/', '', $headerWa);
+    $headerWaNumber = !empty($headerWaClean) ? $headerWaClean : '6281252118668';
+
     // Ambil data promo aktif untuk dropdown
     $activePromos = App\Models\Promo::where('is_active', true)
                                     ->where('end_date', '>', now())
@@ -10,7 +15,10 @@
 <header class="site-header">
     <div class="header-container">
         <a href="{{ url('/') }}" class="logo-container">
-            <img src="{{ asset('images/logo.png') }}" alt="Healing in Bontang Logo" class="logo-image" width="160" height="43">
+            <picture>
+                <source srcset="{{ asset('images/logo.webp') }}" type="image/webp">
+                <img src="{{ asset('images/logo.png') }}" alt="Healing in Bontang Logo" class="logo-image" width="160" height="43" fetchpriority="high">
+            </picture>
         </a>
 
         <nav id="nav-menu" class="nav-wrapper">
@@ -45,7 +53,7 @@
             </ul>
 
             <div class="mobile-cta-wrapper">
-                <a href="https://wa.me/6281252118668?text={{ urlencode(__('Halo saya ingin memesan paket wisata Healing In Bontang')) }}"
+                <a href="https://wa.me/{{ $headerWaNumber }}?text={{ urlencode(__('Halo saya ingin memesan paket wisata Healing In Bontang')) }}"
                    class="cta-button mobile-cta" target="_blank" rel="noopener noreferrer">
                     {{ __('Pesan Sekarang') }}
                 </a>
@@ -59,7 +67,7 @@
                 <a href="{{ route('lang.switch', 'en') }}" class="lang-btn {{ app()->getLocale() == 'en' ? 'active' : '' }}">EN</a>
             </div>
 
-            <a href="https://wa.me/6281252118668?text={{ urlencode(__('Halo saya ingin memesan paket wisata Healing In Bontang')) }}"
+            <a href="https://wa.me/{{ $headerWaNumber }}?text={{ urlencode(__('Halo saya ingin memesan paket wisata Healing In Bontang')) }}"
                class="cta-button desktop-cta" target="_blank" rel="noopener noreferrer">
                 {{ __('Pesan Sekarang') }}
             </a>

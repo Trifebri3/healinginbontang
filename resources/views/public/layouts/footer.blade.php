@@ -1,3 +1,10 @@
+@php
+    $heroSetting = \App\Models\HeroSetting::first();
+    $footerWa = $heroSetting->wa_link ?? '6281252118668';
+    $footerWaClean = preg_replace('/[^0-9]/', '', $footerWa);
+    $footerWaNumber = !empty($footerWaClean) ? $footerWaClean : '6281252118668';
+@endphp
+
 <style>
     /* --- Footer Styles --- */
     .main-footer {
@@ -125,7 +132,10 @@
             <!-- Brand Section -->
             <div class="footer-brand" data-aos="fade-up">
                 <div class="footer-logo-container">
-                    <img src="{{ asset('images/logo.png') }}" alt="Healing in Bontang Logo" class="footer-main-logo" width="180" height="60" loading="lazy">
+                    <picture>
+                        <source srcset="{{ asset('images/logo.webp') }}" type="image/webp">
+                        <img src="{{ asset('images/logo.png') }}" alt="Healing in Bontang Logo" class="footer-main-logo" width="180" height="60" loading="lazy">
+                    </picture>
                 </div>
                 <h2 class="footer-logo">Healing in <span class="text-blue-light">Bontang</span></h2>
                 <p class="footer-tagline">{{ __('Menyediakan pengalaman wisata bahari terbaik dan tak terlupakan di Kota Bontang.') }}</p>
@@ -144,7 +154,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
     </a>
     <!-- WhatsApp -->
-    <a href="https://wa.me/6281252118668" target="_blank" rel="noopener noreferrer" class="social-item" title="WhatsApp" aria-label="WhatsApp">
+    <a href="https://wa.me/{{ $footerWaNumber }}" target="_blank" rel="noopener noreferrer" class="social-item" title="WhatsApp" aria-label="WhatsApp">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
     </a>
 </div>
@@ -168,8 +178,8 @@
     <p>{{ __('Bontang, Kalimantan Timur') }}</p>
     <p>
         WhatsApp: 
-        <a href="https://wa.me/6281252118668" target="_blank" rel="noopener noreferrer" style="color: #94a3b8; text-decoration: none; transition: 0.3s;">
-            +62 812-5211-8668
+        <a href="https://wa.me/{{ $footerWaNumber }}" target="_blank" rel="noopener noreferrer" style="color: #94a3b8; text-decoration: none; transition: 0.3s;">
+            +{{ substr($footerWaNumber, 0, 2) }} {{ substr($footerWaNumber, 2, 3) }}-{{ substr($footerWaNumber, 5, 4) }}-{{ substr($footerWaNumber, 9) }}
         </a>
     </p>
     <p>Email: <a href="mailto:hello@healinginbontang.com" style="color: #94a3b8; text-decoration: none;">healinginbontang@gmail.com</a></p>

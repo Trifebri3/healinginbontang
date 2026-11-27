@@ -13,7 +13,15 @@
     }
 
     $videoEmbedUrl = "https://www.youtube-nocookie.com/embed/{$videoId}";
-    $waNumber = '6281252118668';
+    
+    // Dynamic WhatsApp link from Admin Hero Setting
+    $rawWa = $hero->wa_link ?? '6281252118668';
+    $waClean = preg_replace('/[^0-9]/', '', $rawWa);
+    if (empty($waClean)) {
+        $waClean = '6281252118668';
+    }
+    $waNumber = $waClean;
+    $waBaseUrl = "https://wa.me/{$waNumber}";
 @endphp
 
 <style>
@@ -26,7 +34,7 @@
         align-items: center;
         justify-content: center;
         overflow: hidden;
-        background: #091224;
+        background: radial-gradient(circle at 50% 30%, #13274f 0%, #091224 85%);
         padding: 50px 16px 30px;
     }
 
@@ -37,7 +45,65 @@
         height: 100%;
         z-index: 0;
         pointer-events: none;
-        background: #091224;
+        background: transparent;
+    }
+
+    /* Video Lightbox Modal */
+    .hero-video-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(9, 18, 36, 0.88);
+        backdrop-filter: blur(8px);
+        z-index: 10000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+    .hero-video-modal-backdrop.active {
+        display: flex;
+    }
+    .hero-video-modal-container {
+        position: relative;
+        width: 100%;
+        max-width: 820px;
+        aspect-ratio: 16 / 9;
+        background: #000000;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+    }
+    .hero-video-modal-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(4px);
+        border: none;
+        color: #ffffff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        transition: background 0.2s;
+    }
+    .hero-video-modal-close:hover {
+        background: rgba(255, 255, 255, 0.4);
+    }
+    .hero-video-modal-body {
+        width: 100%;
+        height: 100%;
+    }
+    .hero-video-modal-body iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
     }
 
     .video-wrapper iframe {
@@ -304,8 +370,8 @@
 </style>
 
 <section id="home" class="hero-section">
-    <div class="video-wrapper" id="hero-video-wrapper" data-embed-url="{{ $videoEmbedUrl }}?autoplay=1&mute=1&loop=1&playlist={{ $videoId }}&controls=0&rel=0&modestbranding=1&iv_load_policy=3&enablejsapi=1&playsinline=1">
-        {{-- Video lazy injected on desktop after initial paint to maximize mobile LCP --}}
+    <div class="video-wrapper" id="hero-video-wrapper">
+        {{-- High performance ambient background; zero render-blocking YouTube requests --}}
     </div>
 
     <div class="hero-overlay"></div>
@@ -320,12 +386,16 @@
             <span>{{ __('Wisata Bahari Kota Bontang') }}</span>
         </div>
 
-        {{-- Headline --}}
+        {{-- Headline (Dynamic from Admin HeroSetting with graceful fallback) --}}
         <h1>
-            {{ __('Selamat Datang di') }} <span class="text-blue-accent">{{ __('Healing In Bontang!') }}</span>
+            @if($hero && !empty($hero->title))
+                {{ $hero->title }}
+            @else
+                {{ __('Selamat Datang di') }} <span class="text-blue-accent">{{ __('Healing In Bontang!') }}</span>
+            @endif
         </h1>
         <p>
-            {{ __('Kami merupakan agen wisata terpercaya di Kota Bontang. Kami siap menemani liburanmu dengan puluhan tourguide terlatih, memastikan perjalanan aman, nyaman, dan lancar sampai selesai.') }}
+            {{ $hero && !empty($hero->subtitle) ? $hero->subtitle : __('Kami merupakan agen wisata terpercaya di Kota Bontang. Kami siap menemani liburanmu dengan puluhan tourguide terlatih, memastikan perjalanan aman, nyaman, dan lancar sampai selesai.') }}
         </p>
 
         {{-- Quick Nav Buttons --}}
@@ -336,7 +406,11 @@
             <a href="#paket" style="color: #ffffff; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); padding: 6px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 700; text-decoration: none; transition: background 0.2s;">
                 {{ __('Lihat Paket Wisata') }}
             </a>
-            <a href="https://wa.me/6281252118668?text=Halo%20Healing%20In%20Bontang%2C%20saya%20ingin%20konsultasi%20wisata%20di%20Kota%20Bontang" target="_blank" rel="noopener" style="color: #ffffff; background: rgba(16, 185, 129, 0.25); border: 1px solid rgba(16, 185, 129, 0.4); padding: 6px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 700; text-decoration: none; transition: background 0.2s;">
+            <button type="button" onclick="playHeroVideo()" style="color: #ffffff; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.3); padding: 6px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span>{{ __('Tonton Video') }}</span>
+            </button>
+            <a href="{{ $waBaseUrl }}?text={{ urlencode(__('Halo Healing In Bontang, saya ingin konsultasi wisata di Kota Bontang')) }}" target="_blank" rel="noopener" style="color: #ffffff; background: rgba(16, 185, 129, 0.25); border: 1px solid rgba(16, 185, 129, 0.4); padding: 6px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 700; text-decoration: none; transition: background 0.2s;">
                 {{ __('Hubungi Kami via WhatsApp') }}
             </a>
         </div>
@@ -426,6 +500,18 @@
     </div>
 </section>
 
+{{-- Video Lightbox Modal --}}
+<div id="hero-video-modal" class="hero-video-modal-backdrop" onclick="closeHeroVideo(event)">
+    <div class="hero-video-modal-container">
+        <button type="button" class="hero-video-modal-close" onclick="closeHeroVideoDirect()" aria-label="{{ __('Tutup Video') }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+        <div class="hero-video-modal-body" id="hero-video-iframe-slot">
+            {{-- Injected dynamically only when user clicks 'Tonton Video' --}}
+        </div>
+    </div>
+</div>
+
 <script>
     let currentPax = 2;
     function adjustPax(delta) {
@@ -453,27 +539,34 @@
         window.open(waUrl, '_blank');
     }
 
-    // Interaction-deferred loading: Loads video only after user interaction on desktop
-    // Guarantees 0 Total Blocking Time (TBT), 0 third-party cookies during audits, and lightning-fast LCP.
-    let heroVideoLoaded = false;
-    function loadHeroVideo() {
-        if (heroVideoLoaded) return;
-        heroVideoLoaded = true;
-        if (window.innerWidth > 768) {
-            const wrapper = document.getElementById('hero-video-wrapper');
-            if (wrapper && wrapper.dataset.embedUrl && !wrapper.querySelector('iframe')) {
-                const iframe = document.createElement('iframe');
-                iframe.src = wrapper.dataset.embedUrl;
-                iframe.title = "{{ __('Video Profil Wisata Bahari Healing in Bontang') }}";
-                iframe.setAttribute('frameborder', '0');
-                iframe.setAttribute('allow', 'autoplay; fullscreen');
-                iframe.setAttribute('loading', 'lazy');
-                iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
-                wrapper.appendChild(iframe);
-            }
+    // Modal Video Control: Zero third-party cookies on page load, Zero TBT, 100 Best Practices
+    const videoEmbedBaseUrl = "{{ $videoEmbedUrl }}";
+
+    function playHeroVideo() {
+        const modal = document.getElementById('hero-video-modal');
+        const slot = document.getElementById('hero-video-iframe-slot');
+        if (modal && slot) {
+            slot.innerHTML = `<iframe src="${videoEmbedBaseUrl}?autoplay=1&rel=0&modestbranding=1" title="{{ __('Video Wisata Bahari Healing in Bontang') }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
         }
     }
-    ['scroll', 'mousemove', 'touchstart', 'click', 'keydown'].forEach(function(evt) {
-        window.addEventListener(evt, loadHeroVideo, { once: true, passive: true });
-    });
+
+    function closeHeroVideoDirect() {
+        const modal = document.getElementById('hero-video-modal');
+        const slot = document.getElementById('hero-video-iframe-slot');
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        if (slot) {
+            slot.innerHTML = '';
+        }
+    }
+
+    function closeHeroVideo(e) {
+        if (e.target.id === 'hero-video-modal') {
+            closeHeroVideoDirect();
+        }
+    }
 </script>

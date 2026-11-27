@@ -25,6 +25,7 @@
 <!-- Favicon & Mobile Icons -->
 <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
+<link rel="preload" as="image" href="{{ asset('images/logo.webp') }}" type="image/webp" fetchpriority="high">
 
 <!-- Open Graph / Meta (Facebook, WhatsApp Rich Preview, Instagram) -->
 <meta property="og:type" content="website">
@@ -46,13 +47,18 @@
 <meta name="twitter:image" content="@yield('og_image', asset('images/logo-healinginbontang.jpg'))">
 <meta name="twitter:image:alt" content="Healing in Bontang - Wisata Bahari & Paket Snorkeling">
 
-<!-- Google Analytics (GA4) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q4GCWECKGH"></script>
+<!-- Google Analytics (GA4 - Non-blocking / Deferred) -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-Q4GCWECKGH');
+  window.addEventListener('load', function() {
+    var ga = document.createElement('script');
+    ga.async = true;
+    ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-Q4GCWECKGH';
+    document.head.appendChild(ga);
+  });
 </script>
 
 <!-- Structured Data (Schema.org @graph for LocalBusiness, WebSite, FAQPage, SEO, AEO & GEO) -->

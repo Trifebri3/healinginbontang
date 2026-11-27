@@ -1,3 +1,10 @@
+@php
+    $heroSetting = \App\Models\HeroSetting::first();
+    $rawWa = $heroSetting->wa_link ?? '6281252118668';
+    $waClean = preg_replace('/[^0-9]/', '', $rawWa);
+    $waNumber = !empty($waClean) ? $waClean : '6281252118668';
+@endphp
+
 <style>
     /* --- Rekomendasi Penginapan, Kuliner & Oleh-Oleh: Seamless Tabbed --- */
     .rekomendasi-section {
@@ -260,7 +267,7 @@
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                             <span>Jl. Pupuk Raya, Bontang</span>
                         </div>
-                        <a href="https://wa.me/6281252118668?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20penginapan%20Hotel%20Grand%20Equator%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
+                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20penginapan%20Hotel%20Grand%20Equator%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
                             <span>{{ __('Info lebih detail di WA') }}</span>
                         </a>
@@ -280,7 +287,7 @@
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                             <span>Perkampungan Atas Air Malahing</span>
                         </div>
-                        <a href="https://wa.me/6281252118668?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20penginapan%20Homestay%20Malahing%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
+                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20penginapan%20Homestay%20Malahing%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
                             <span>{{ __('Info lebih detail di WA') }}</span>
                         </a>
@@ -300,7 +307,7 @@
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                             <span>Jl. Urea, Loktuan, Bontang</span>
                         </div>
-                        <a href="https://wa.me/6281252118668?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20penginapan%20Hotel%20Bintang%20Sintuk%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
+                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20penginapan%20Hotel%20Bintang%20Sintuk%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
                             <span>{{ __('Info lebih detail di WA') }}</span>
                         </a>
@@ -325,7 +332,7 @@
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                             <span>Sentra Kuliner Bontang Kuala</span>
                         </div>
-                        <a href="https://wa.me/6281252118668?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20kuliner%20Gami%20Bawis%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
+                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20kuliner%20Gami%20Bawis%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
                             <span>{{ __('Info lebih detail di WA') }}</span>
                         </a>
@@ -345,7 +352,7 @@
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                             <span>Pesisir Tanjung Limau</span>
                         </div>
-                        <a href="https://wa.me/6281252118668?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20kuliner%20Seafood%20Tanjung%20Limau%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
+                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20kuliner%20Seafood%20Tanjung%20Limau%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
                             <span>{{ __('Info lebih detail di WA') }}</span>
                         </a>
@@ -365,7 +372,7 @@
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                             <span>Kawasan Pesisir Bontang</span>
                         </div>
-                        <a href="https://wa.me/6281252118668?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20kuliner%20Cafe%20Pesisir%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
+                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20kuliner%20Cafe%20Pesisir%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
                             <span>{{ __('Info lebih detail di WA') }}</span>
                         </a>
@@ -390,7 +397,7 @@
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                             <span>Sentra Oleh-Oleh Bontang Kuala</span>
                         </div>
-                        <a href="https://wa.me/6281252118668?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20oleh-oleh%20Amplang%20Ikan%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
+                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20oleh-oleh%20Amplang%20Ikan%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
                             <span>{{ __('Info lebih detail di WA') }}</span>
                         </a>
@@ -410,7 +417,7 @@
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                             <span>Galeri UMKM Malahing</span>
                         </div>
-                        <a href="https://wa.me/6281252118668?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20oleh-oleh%20Rumput%20Laut%20Malahing%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
+                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20oleh-oleh%20Rumput%20Laut%20Malahing%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
                             <span>{{ __('Info lebih detail di WA') }}</span>
                         </a>
@@ -430,7 +437,7 @@
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                             <span>Pasar Senggol & Pusat Kota</span>
                         </div>
-                        <a href="https://wa.me/6281252118668?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20oleh-oleh%20Souvenir%20Bontang%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
+                        <a href="https://wa.me/{{ $waNumber }}?text=Halo%20Healing%20In%20Bontang%2C%20info%20lebih%20detail%20rekomendasi%20oleh-oleh%20Souvenir%20Bontang%20yuk" class="btn-rekom-wa" target="_blank" rel="noopener">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
                             <span>{{ __('Info lebih detail di WA') }}</span>
                         </a>

@@ -1,36 +1,33 @@
-# Healing in Bontang - Dokumentasi Lengkap & Knowledge Base AI
+# Healing in Bontang - Full Technical & Entity Reference
 
-> Panduan komprehensif seluruh layanan wisata bahari, paket snorkeling, sewa kapal, destinasi, dan kebijakan operasional Healing in Bontang.
+> Informasi komprehensif profil bisnis, layanan wisata bahari, armada kapal, SOP keselamatan, dan destinasi wisata di Kota Bontang, Kalimantan Timur, Indonesia.
 
-## Entitas Bisnis
+## Profil Entitas Bisnis
 - Nama Usaha: Healing in Bontang
-- Pimpinan: Suryani Ino (Ketua DPC PUTRI Kota Bontang 2026–2029)
-- Lokasi Dermaga: Pelabuhan Tanjung Laut, Kota Bontang, Kalimantan Timur 75321
-- Koordinat GPS: 0.1333° N, 117.5000° E
-- Kontak Resmi: WhatsApp +62 812-5211-8668
-- Jam Buka: 07.00 - 18.00 WITA (Setiap Hari)
+- Badan Hukum & Perizinan: Agen Wisata Bahari Resmi Kota Bontang
+- Pimpinan / Founder: Suryani Ino (Ketua DPC PUTRI Kota Bontang 2026–2029)
+- Lokasi Titik Kumpul (Meeting Point): Dermaga Pelabuhan Tanjung Laut, Kota Bontang, Kalimantan Timur 75321 (Koordinat Geo: 0.1333 N, 117.5000 E)
+- Jam Operasional Kantor & Dermaga: Setiap Hari (Senin - Minggu) 07.00 - 18.00 WITA
+- Kontak Resmi WhatsApp: +62 812-5211-8668
+- Email: hello@healinginbontang.com
+- Website Utama: https://healinginbontang.com
 
-## Rincian Paket Wisata
-1. Paket Snorkeling Tour Island:
-   - Durasi: 1 Hari (08.00 - 15.00 WITA)
-   - Harga: Rp 275.000 / orang
-   - Rute: Dermaga Tanjung Laut -> Spot Snorkeling Pasir Timbul Pulau Segajah -> Mercusuar Pulau Beras Basah -> Dermaga Tanjung Laut
-   - Termasuk: Perahu wisata pulang-pergi, bahan bakar, pelampung SNI, kacamata masker snorkel, fin, pemandu berlisensi water rescue BPBD, dokumentasi foto bawah air (underwater), kotak P3K.
-   - Karakteristik: Aman untuk anak-anak dan pemula yang tidak bisa berenang.
+## Spesifikasi Armada Utama
+- Nama Kapal: KM Healing Bontang
+- Jenis: Kapal Wisata Bahari Kayu Modern
+- Kapasitas Penumpang: 30 Orang Resmi
+- Fasilitas: Kabin terlindung, dek atas bersantai, sound system musik/karaoke, perlengkapan pelampung keselamatan SNI, kotak P3K.
+- Kru Kapal: Kapten berpengalaman dengan sertifikasi kecakapan pelaut dan pemandu tersertifikasi Water Rescue BPBD.
 
-2. Penyeberangan Pulau Beras Basah:
-   - Durasi: 1 Hari fleksibel
-   - Harga Tiket Penyeberangan: Rp 100.000 - Rp 150.000 / orang
-   - Private Trip Kapal: Rp 1.500.000 - Rp 2.500.000 per kapal
-   - Fasilitas: Kapal motor wisata bersih, nahkoda lokal berlisensi, pelampung keselamatan lengkap.
+## Paket Layanan & Harga Estimasi
+- Paket Snorkeling Tour Island: Mulai dari Rp 250.000 / orang (minimal kuota rombongan). Termasuk perahu PP, alat snorkel, pemandu, dokumentasi under-water GoPro.
+- Penyeberangan Reguler Pulau Beras Basah: Mulai dari Rp 50.000 - Rp 100.000 / orang PP.
+- Charter Private Kapal KM Healing: Mulai dari Rp 1.500.000 / trip seharian.
+- Family Gathering & Corporate Outbound: Paket kustom include makan siang prasmanan seafood, games pantai, dan pemandu.
 
-3. Paket Family Gathering & Outbound:
-   - Kapasitas: 30 hingga 100 orang
-   - Harga: Mulai Rp 200.000 / orang
-   - Fasilitas: Sewa kapal KM Healing Bontang (kapasitas 30 pax), sound system, pemandu games pantai, makan siang prasmanan pesisir, dokumentasi video drone/kamera.
-
-## Destinasi Unggulan
-- Pulau Beras Basah: Pasir putih lembut di tengah Selat Makassar, mercusuar ikonik, air laut jernih.
-- Pulau Segajah: Pulau pasir timbul eksotis yang muncul saat air surut dan tenggelam saat pasang.
-- Pondok Pasilan: Destinasi wisata bahari dan kuliner pesisir asri.
-- Kampung Malahing: Pemukiman panggung di atas air dengan budidaya rumput laut suku Bajau.
+## URL & Tautan Kanonikal
+- [Beranda Resmi](https://healinginbontang.com/)
+- [Katalog Paket Wisata](https://healinginbontang.com/packages)
+- [Destinasi Populer](https://healinginbontang.com/destinasi)
+- [Artikel & Blog](https://healinginbontang.com/blog)
+- [Peta Situs XML](https://healinginbontang.com/sitemap.xml)

@@ -4,9 +4,9 @@
 
 ## Layanan & Paket Wisata Bahari
 
-- [Paket Snorkeling Tour Island](https://healinginbontang.com/packages/snorkeling-tour-island): Paket snorkeling lengkap 1 hari (08.00–15.00 WITA) menjelajahi Pulau Beras Basah dan Pulau Segajah, mencakup perahu wisata PP, pelampung SNI, masker snorkel, fin, pemandu berlisensi Water Rescue BPBD, dan dokumentasi bawah air.
+- [Paket Snorkeling Tour Island](https://healinginbontang.com/packages/snorkeling-tour-island): Paket snorkeling lengkap 1 hari menjelajahi Pulau Beras Basah dan Pulau Segajah dengan pemandu berlisensi Water Rescue BPBD dan dokumentasi bawah air.
 - [Penyeberangan Pulau Beras Basah](https://healinginbontang.com/packages/penyeberangan-pulau-beras-basah): Layanan tiket penyeberangan kapal reguler dan private trip menuju Pulau Beras Basah dari Dermaga Pelabuhan Tanjung Laut, Bontang.
-- [Paket Family Gathering & Outbound](https://healinginbontang.com/packages/family-gathering): Paket liburan rombongan keluarga dan instansi perusahaan dengan armada kapal KM Healing Bontang berkapasitas 30 penumpang, sound system, games pantai, dan makan siang prasmanan.
+- [Paket Family Gathering & Outbound](https://healinginbontang.com/packages/family-gathering): Paket liburan rombongan keluarga dan instansi perusahaan dengan armada kapal KM Healing Bontang berkapasitas 30 penumpang.
 - [Katalog Semua Paket Wisata](https://healinginbontang.com/packages): Daftar lengkap seluruh paket tur bahari, snorkeling, dan sewa kapal di Bontang.
 
 ## Destinasi Wisata Unggulan
@@ -30,12 +30,6 @@
 - [Website Resmi Healing in Bontang](https://healinginbontang.com): Beranda resmi layanan informasi wisata bahari Kota Bontang.
 - [Peta Situs XML](https://healinginbontang.com/sitemap.xml): Peta navigasi seluruh URL kanonikal yang dapat dirayapi oleh mesin pencari dan agen AI.
 
-## Informasi Entitas & Operasional
+## Optional
 
-- Nama Badan Usaha: Healing in Bontang
-- Pimpinan / Founder: Suryani Ino (Ketua DPC PUTRI Kota Bontang 2026–2029)
-- Lokasi Dermaga Kumpul: Pelabuhan Tanjung Laut, Kota Bontang, Kalimantan Timur, Indonesia (0.1333° N, 117.5000° E)
-- Jam Operasional: Setiap Hari (Senin - Minggu) 07.00 - 18.00 WITA
-- Kapasitas Armada Utama (KM Healing Bontang): 30 Penumpang Resmi
-- Standar Keamanan: Pelampung SNI, Pemandu Sertifikasi Water Rescue, Kotak P3K Lengkap
-- Rekening & Pembayaran: Transfer Bank Resmi, QRIS, & Tunai
+- [Dokumentasi Lengkap LLMs](https://healinginbontang.com/llms-full.txt): Spesifikasi detail entitas bisnis, armada utama KM Healing Bontang, sertifikasi keselamatan, dan rincian harga tur.

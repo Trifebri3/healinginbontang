@@ -1,6 +1,6 @@
-@extends('layouts.admin') {{-- Sesuaikan dengan layout admin Anda --}}
+@extends('layouts.admin')
 
-@section('content')
+@section('admin_content')
 <div class="container-fluid py-4">
     <div class="card shadow-sm border-0">
         <div class="card-header bg-white border-0 py-3">

@@ -152,88 +152,125 @@
                     {{ __('Kami siap memastikan perjalanan wisata Anda di Kota Bontang aman, menyenangkan, dan berkesan.') }}
                 </p>
 
-                {{-- 6 Poin Keunggulan sesuai Master Brief Kak Ino --}}
+                {{-- Poin Keunggulan Dinamis dari Admin Panel --}}
+                @php
+                    $dbFeatures = \App\Models\Feature::orderBy('order', 'asc')->get();
+                @endphp
+
                 <div class="points-grid-2x2">
-                    {{-- 1. Berpengalaman di Bidang Pariwisata --}}
-                    <div class="point-box">
-                        <div class="point-svg" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                            </svg>
+                    @if($dbFeatures->isNotEmpty())
+                        @foreach($dbFeatures as $fIndex => $feat)
+                            <div class="point-box">
+                                <div class="point-svg" aria-hidden="true">
+                                    @if(!empty($feat->icon) && str_contains($feat->icon, '<svg'))
+                                        {!! $feat->icon !!}
+                                    @elseif($fIndex == 0)
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                        </svg>
+                                    @elseif($fIndex == 1)
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="9" cy="7" r="4"></circle>
+                                        </svg>
+                                    @elseif($fIndex == 2)
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path>
+                                        </svg>
+                                    @elseif($fIndex == 3)
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                            <polyline points="21 15 16 10 5 21"></polyline>
+                                        </svg>
+                                    @elseif($fIndex == 4)
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.93V18a1 1 0 0 1-2 0v-1.07A6 6 0 0 1 6.07 12H5a1 1 0 0 1 0-2h1.07A6 6 0 0 1 11 4.07V3a1 1 0 0 1 2 0v1.07A6 6 0 0 1 17.93 10H19a1 1 0 0 1 0 2h-1.07A6 6 0 0 1 13 16.93z"></path>
+                                        </svg>
+                                    @else
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                        </svg>
+                                    @endif
+                                </div>
+                                <div class="point-detail">
+                                    <h3>{{ $feat->title }}</h3>
+                                    <p>{{ $feat->description }}</p>
+                                </div>
+                            </div>
+                        @endforeach
+                    @else
+                        {{-- Fallback default 6 points --}}
+                        <div class="point-box">
+                            <div class="point-svg" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                </svg>
+                            </div>
+                            <div class="point-detail">
+                                <h3>{{ __('Berpengalaman di Pariwisata') }}</h3>
+                                <p>{{ __('Mengelola perjalanan wisata dan memperkenalkan potensi wisata Bontang.') }}</p>
+                            </div>
                         </div>
-                        <div class="point-detail">
-                            <h3>{{ __('Berpengalaman di Pariwisata') }}</h3>
-                            <p>{{ __('Mengelola perjalanan wisata dan memperkenalkan potensi wisata Bontang.') }}</p>
+                        <div class="point-box">
+                            <div class="point-svg" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                            <div class="point-detail">
+                                <h3>{{ __('Didukung Tim Lokal') }}</h3>
+                                <p>{{ __('Puluhan tourguide lokal terlatih siap mendampingi liburan Anda.') }}</p>
+                            </div>
                         </div>
-                    </div>
-
-                    {{-- 2. Didukung Tim Lokal --}}
-                    <div class="point-box">
-                        <div class="point-svg" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="9" cy="7" r="4"></circle>
-                            </svg>
+                        <div class="point-box">
+                            <div class="point-svg" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path>
+                                </svg>
+                            </div>
+                            <div class="point-detail">
+                                <h3>{{ __('Pemesanan Mudah') }}</h3>
+                                <p>{{ __('Wisatawan dapat berkonsultasi dan memesan langsung via WhatsApp.') }}</p>
+                            </div>
                         </div>
-                        <div class="point-detail">
-                            <h3>{{ __('Didukung Tim Lokal') }}</h3>
-                            <p>{{ __('Puluhan tourguide lokal terlatih siap mendampingi liburan Anda.') }}</p>
+                        <div class="point-box">
+                            <div class="point-svg" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21 15 16 10 5 21"></polyline>
+                                </svg>
+                            </div>
+                            <div class="point-detail">
+                                <h3>{{ __('Pengalaman Berkesan') }}</h3>
+                                <p>{{ __('Menghadirkan perjalanan bahari yang menyenangkan dan tak terlupakan.') }}</p>
+                            </div>
                         </div>
-                    </div>
-
-                    {{-- 3. Pemesanan Mudah --}}
-                    <div class="point-box">
-                        <div class="point-svg" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path>
-                            </svg>
+                        <div class="point-box">
+                            <div class="point-svg" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.93V18a1 1 0 0 1-2 0v-1.07A6 6 0 0 1 6.07 12H5a1 1 0 0 1 0-2h1.07A6 6 0 0 1 11 4.07V3a1 1 0 0 1 2 0v1.07A6 6 0 0 1 17.93 10H19a1 1 0 0 1 0 2h-1.07A6 6 0 0 1 13 16.93z"></path>
+                                </svg>
+                            </div>
+                            <div class="point-detail">
+                                <h3>{{ __('Dukung Wisata Lokal') }}</h3>
+                                <p>{{ __('Mengenalkan destinasi dan memberdayakan masyarakat pesisir.') }}</p>
+                            </div>
                         </div>
-                        <div class="point-detail">
-                            <h3>{{ __('Pemesanan Mudah') }}</h3>
-                            <p>{{ __('Wisatawan dapat berkonsultasi dan memesan langsung via WhatsApp.') }}</p>
+                        <div class="point-box">
+                            <div class="point-svg" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                </svg>
+                            </div>
+                            <div class="point-detail">
+                                <h3>{{ __('Utamakan Keselamatan') }}</h3>
+                                <p>{{ __('Pelampung SNI, nahkoda berlisensi, dan standar keselamatan teruji.') }}</p>
+                            </div>
                         </div>
-                    </div>
-
-                    {{-- 4. Pengalaman Wisata Berkesan --}}
-                    <div class="point-box">
-                        <div class="point-svg" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                                <polyline points="21 15 16 10 5 21"></polyline>
-                            </svg>
-                        </div>
-                        <div class="point-detail">
-                            <h3>{{ __('Pengalaman Berkesan') }}</h3>
-                            <p>{{ __('Menghadirkan perjalanan bahari yang menyenangkan dan tak terlupakan.') }}</p>
-                        </div>
-                    </div>
-
-                    {{-- 5. Mendukung Pariwisata Lokal --}}
-                    <div class="point-box">
-                        <div class="point-svg" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.93V18a1 1 0 0 1-2 0v-1.07A6 6 0 0 1 6.07 12H5a1 1 0 0 1 0-2h1.07A6 6 0 0 1 11 4.07V3a1 1 0 0 1 2 0v1.07A6 6 0 0 1 17.93 10H19a1 1 0 0 1 0 2h-1.07A6 6 0 0 1 13 16.93z"></path>
-                            </svg>
-                        </div>
-                        <div class="point-detail">
-                            <h3>{{ __('Dukung Wisata Lokal') }}</h3>
-                            <p>{{ __('Mengenalkan destinasi dan memberdayakan masyarakat pesisir.') }}</p>
-                        </div>
-                    </div>
-
-                    {{-- 6. Mengutamakan Keamanan & Kenyamanan --}}
-                    <div class="point-box">
-                        <div class="point-svg" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            </svg>
-                        </div>
-                        <div class="point-detail">
-                            <h3>{{ __('Utamakan Keselamatan') }}</h3>
-                            <p>{{ __('Pelampung SNI, nahkoda berlisensi, dan standar keselamatan teruji.') }}</p>
-                        </div>
-                    </div>
+                    @endif
                 </div>
             </div>
         </div>
