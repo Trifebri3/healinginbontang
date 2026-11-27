@@ -32,8 +32,9 @@
     }
 
     .footer-main-logo {
-        height: 60px;
+        height: 70px;
         width: auto;
+        max-width: 180px;
         object-fit: contain;
     }
 
@@ -133,8 +134,8 @@
             <div class="footer-brand" data-aos="fade-up">
                 <div class="footer-logo-container">
                     <picture>
-                        <source srcset="{{ asset('images/logo.webp') }}" type="image/webp">
-                        <img src="{{ asset('images/logo.png') }}" alt="Healing in Bontang Logo" class="footer-main-logo" width="180" height="60" loading="lazy">
+                        <source srcset="{{ asset('logofooter.webp') }}" type="image/webp">
+                        <img src="{{ asset('logofooter.png') }}" alt="Healing in Bontang Logo" class="footer-main-logo" width="70" height="72" loading="lazy">
                     </picture>
                 </div>
                 <h2 class="footer-logo">Healing in <span class="text-blue-light">Bontang</span></h2>
