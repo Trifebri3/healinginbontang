@@ -188,35 +188,35 @@
         <div class="galeri-strip-wrapper">
             @if($galleries->count() >= 3)
                 @foreach($galleries as $index => $photo)
-                    <div class="galeri-photo-card" data-aos="fade-up" data-aos-delay="{{ ($index + 1) * 60 }}">
+                    <a href="{{ route('galleries.index') }}" class="galeri-photo-card" data-aos="fade-up" data-aos-delay="{{ ($index + 1) * 60 }}" style="text-decoration: none; display: block;">
                         <img src="{{ asset('storage/' . $photo->image) }}" alt="{{ $photo->title ?? 'Momen Wisata Bontang' }}" loading="lazy">
                         @if($photo->title)
                             <div class="galeri-photo-overlay">
                                 <span>{{ $photo->title }}</span>
                             </div>
                         @endif
-                    </div>
+                    </a>
                 @endforeach
             @else
                 {{-- Fallback 3 Representatif: Aktivitas Snorkeling, Destinasi Pulau, Armada Kapal --}}
-                <div class="galeri-photo-card" data-aos="fade-up" data-aos-delay="60">
+                <a href="{{ route('galleries.index') }}" class="galeri-photo-card" data-aos="fade-up" data-aos-delay="60" style="text-decoration: none; display: block;">
                     <img src="{{ asset('images/kapal.jpg') }}" alt="Aktivitas Snorkeling di Beras Basah" loading="lazy">
                     <div class="galeri-photo-overlay">
                         <span>Aktivitas Snorkeling</span>
                     </div>
-                </div>
-                <div class="galeri-photo-card" data-aos="fade-up" data-aos-delay="120">
+                </a>
+                <a href="{{ route('galleries.index') }}" class="galeri-photo-card" data-aos="fade-up" data-aos-delay="120" style="text-decoration: none; display: block;">
                     <img src="{{ asset('images/kapal.jpg') }}" alt="Keindahan Pulau Segajah dan Beras Basah" loading="lazy">
                     <div class="galeri-photo-overlay">
                         <span>Destinasi Pulau</span>
                     </div>
-                </div>
-                <div class="galeri-photo-card" data-aos="fade-up" data-aos-delay="180">
+                </a>
+                <a href="{{ route('galleries.index') }}" class="galeri-photo-card" data-aos="fade-up" data-aos-delay="180" style="text-decoration: none; display: block;">
                     <img src="{{ asset('images/kapal.jpg') }}" alt="Armada Kapal Wisata Modern" loading="lazy">
                     <div class="galeri-photo-overlay">
                         <span>Armada Kapal</span>
                     </div>
-                </div>
+                </a>
             @endif
         </div>
 
@@ -229,7 +229,7 @@
 
         {{-- Bottom CTA Button --}}
         <div class="galeri-cta-wrap" data-aos="zoom-in">
-            <a href="{{ route('packages.index') }}" class="btn-galeri-all">
+            <a href="{{ route('galleries.index') }}" class="btn-galeri-all">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                     <circle cx="8.5" cy="8.5" r="1.5"></circle>

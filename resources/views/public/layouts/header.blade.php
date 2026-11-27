@@ -48,6 +48,7 @@
                 <li><a href="{{ url('/#statistik') }}" class="nav-link" data-section="tentang">{{ __('Tentang Kami') }}</a></li>
                 <li><a href="{{ url('/#unit-kapal') }}" class="nav-link" data-section="unit-kapal">{{ __('Unit Kapal') }}</a></li>
                 <li><a href="{{ url('/#testimoni') }}" class="nav-link" data-section="testimoni">{{ __('Testimoni') }}</a></li>
+                <li><a href="{{ route('galleries.index') }}" class="nav-link">{{ __('Galeri') }}</a></li>
                 <li><a href="{{ route('posts.index') }}" class="nav-link">{{ __('Blog') }}</a></li>
                 <li><a href="{{ url('/#kontak') }}" class="nav-link" data-section="kontak">{{ __('Kontak') }}</a></li>
             </ul>

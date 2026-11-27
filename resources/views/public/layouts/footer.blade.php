@@ -167,6 +167,7 @@
                     <li><a href="{{ url('/#home') }}">{{ __('Home') }}</a></li>
                     <li><a href="{{ route('packages.index') }}">{{ __('Paket Wisata') }}</a></li>
                     <li><a href="{{ route('destinations.index') }}">{{ __('Destinasi Wisata') }}</a></li>
+                    <li><a href="{{ route('galleries.index') }}">{{ __('Galeri Foto') }}</a></li>
                     <li><a href="{{ route('posts.index') }}">{{ __('Artikel & Tips') }}</a></li>
                     <li><a href="{{ url('/#kontak') }}">{{ __('Kontak Kami') }}</a></li>
                 </ul>
