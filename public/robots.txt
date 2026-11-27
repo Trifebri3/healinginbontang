@@ -1,0 +1,42 @@
+# ==========================================
+# Robots.txt for Healing in Bontang (healinginbontang.com)
+# Optimized for Google, Bing, Meta, and AI Search Engines (SEO & GEO/AEO)
+# ==========================================
+
+User-agent: *
+Disallow: /admin/
+Disallow: /dashboard/
+Allow: /
+
+# Search Engine Crawlers
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Generative AI & Answer Engine Crawlers (AEO / GEO)
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# Social Sharing Crawlers (WhatsApp, Facebook, Twitter/X)
+User-agent: FacebookBot
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: WhatsApp
+Allow: /
+
+# Sitemap
+Sitemap: https://healinginbontang.com/sitemap.xml
