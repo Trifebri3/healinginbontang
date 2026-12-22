@@ -60,24 +60,61 @@
         }
 
         .nav-links { list-style: none; padding: 0; margin: 0; }
-        .nav-links li { margin-bottom: 2px; }
-        .nav-links a {
-            color: rgba(255,255,255,0.75);
+        .nav-links li { margin-bottom: 3px; }
+        .nav-links a,
+        .nav-accordion-btn {
+            width: 100%;
+            color: rgba(255,255,255,0.82);
             text-decoration: none;
-            padding: 8px 12px;
+            padding: 10px 12px;
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 9px;
-            font-size: 0.86rem;
-            font-weight: 500;
-            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border-radius: 9px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            text-align: left;
             transition: 0.15s;
         }
-        .nav-links a:hover, .nav-links a.active {
-            background: rgba(56,189,248,0.14);
+        .nav-accordion-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .nav-chevron {
+            transition: transform 0.2s ease;
+            opacity: 0.7;
+            flex-shrink: 0;
+        }
+        .nav-group.open .nav-chevron { transform: rotate(180deg); opacity: 1; }
+        .nav-submenu {
+            list-style: none;
+            padding: 4px 0 6px 14px;
+            margin: 0;
+            display: none;
+            border-left: 2px solid rgba(56,189,248,0.22);
+            margin-left: 18px;
+        }
+        .nav-group.open .nav-submenu { display: block; }
+        .nav-submenu a {
+            padding: 7px 11px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: rgba(226,232,240,0.75);
+        }
+        .nav-links a:hover,
+        .nav-links a.active,
+        .nav-accordion-btn:hover,
+        .nav-group.open .nav-accordion-btn {
+            background: rgba(56,189,248,0.12);
             color: #ffffff;
         }
         .nav-links a.active {
+            background: rgba(56,189,248,0.18);
             font-weight: 700;
             box-shadow: inset 3px 0 0 #38bdf8;
         }
