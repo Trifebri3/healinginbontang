@@ -70,6 +70,17 @@
         </a>
     </div>
 
+    @php
+        $totalRekomViews = \App\Models\Recommendation::sum('views');
+        $totalRekomClicks = \App\Models\Recommendation::sum('booking_clicks');
+        $topRekom = \App\Models\Recommendation::orderByRaw('(booking_clicks * 3 + views) DESC')->first();
+    @endphp
+    @include('admin.partials.content_stats_bar', ['cards' => [
+        ['label' => 'Total Dilihat (Views)', 'value' => number_format($totalRekomViews), 'sub' => 'Semua rekomendasi', 'color' => '#0284c7'],
+        ['label' => 'Klik Tanya WA', 'value' => number_format($totalRekomClicks), 'sub' => 'Interaksi pengunjung', 'color' => '#10b981'],
+        ['label' => 'Rekomendasi Favorit', 'value' => $topRekom->title ?? '-', 'sub' => $topRekom ? number_format($topRekom->views) . ' views • ' . number_format($topRekom->booking_clicks) . ' klik WA' : 'Belum ada data', 'color' => '#f59e0b', 'highlight' => true, 'small_value' => true],
+    ]])
+
     {{-- Data Table --}}
     <div class="custom-card shadow-sm" style="background: #ffffff; border-radius: 14px; border: 1px solid #e2e8f0; overflow: hidden;">
         <div class="table-responsive">
@@ -80,6 +91,7 @@
                         <th style="padding: 14px 18px;">Rekomendasi</th>
                         <th style="padding: 14px 18px; width: 130px;">Kategori</th>
                         <th style="padding: 14px 18px;">Lokasi / Estimasi</th>
+                        <th style="padding: 14px 18px; width: 115px;">Statistik</th>
                         <th style="padding: 14px 18px; width: 90px; text-align: center;">Status</th>
                         <th style="padding: 14px 18px; width: 140px; text-align: center;">Aksi</th>
                     </tr>
@@ -105,6 +117,10 @@
                         <td style="padding: 14px 18px; color: #475569; font-size: 0.82rem;">
                             <div>{{ $item->location ?? '-' }}</div>
                             <small style="color: #16a34a; font-weight: 600;">{{ $item->price_range ?? '' }}</small>
+                        </td>
+                        <td style="padding: 14px 18px; font-size: 0.78rem; white-space: nowrap;">
+                            <div style="font-weight: 800; color: #0369a1;">{{ number_format($item->views ?? 0) }} views</div>
+                            <div style="font-weight: 700; color: #047857;">{{ number_format($item->booking_clicks ?? 0) }} klik WA</div>
                         </td>
                         <td style="padding: 14px 18px; text-align: center;">
                             <a href="{{ route('admin.recommendations.toggle', $item->id) }}" style="display: inline-block; padding: 4px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; text-decoration: none; {{ $item->is_active ? 'background: #dcfce7; color: #15803d;' : 'background: #fee2e2; color: #b91c1c;' }}" title="Klik untuk ubah status">

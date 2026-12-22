@@ -318,7 +318,7 @@
                                         @endif
                                     </div>
 
-                                    <a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Halo Healing In Bontang, saya ingin booking / tanya ketersediaan ' . $item->title) }}" class="btn-rekom-wa" target="_blank" rel="noopener">
+                                    <a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Halo Healing In Bontang, saya ingin booking / tanya ketersediaan ' . $item->title) }}" class="btn-rekom-wa" target="_blank" rel="noopener" onclick="try{navigator.sendBeacon('{{ route('track.click', ['type' => 'recommendation', 'id' => $item->id]) }}')}catch(e){};">
                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
                                         <span>{{ __('Booking / Info via WhatsApp') }}</span>
                                     </a>

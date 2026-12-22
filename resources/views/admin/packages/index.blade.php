@@ -23,6 +23,18 @@
     </div>
     @endif
 
+    @php
+        $totalPkgViews = $packages->sum('views');
+        $totalPkgClicks = $packages->sum('booking_clicks');
+        $topPkg = $packages->sortByDesc(fn ($p) => ($p->booking_clicks * 3) + $p->views)->first();
+        $topPkgId = ($topPkg && ($topPkg->views > 0 || $topPkg->booking_clicks > 0)) ? $topPkg->id : null;
+    @endphp
+    @include('admin.partials.content_stats_bar', ['cards' => [
+        ['label' => 'Total Dilihat (Views)', 'value' => number_format($totalPkgViews), 'sub' => 'Semua paket wisata', 'color' => '#0284c7'],
+        ['label' => 'Klik Booking WA', 'value' => number_format($totalPkgClicks), 'sub' => 'Minat pemesanan langsung', 'color' => '#10b981'],
+        ['label' => 'Paket Paling Favorit', 'value' => $topPkg->name ?? '-', 'sub' => $topPkg ? number_format($topPkg->views) . ' views • ' . number_format($topPkg->booking_clicks) . ' klik WA' : 'Belum ada data', 'color' => '#f59e0b', 'highlight' => true, 'small_value' => true],
+    ]])
+
     <!-- Table Card -->
     <div class="custom-card shadow-sm overflow-hidden" data-aos="fade-up">
         <div class="table-responsive">
@@ -32,6 +44,7 @@
                         <th>Paket</th>
                         <th>Durasi</th>
                         <th>Harga</th>
+                        <th>Statistik</th>
                         <th>Status</th>
                         <th>Prioritas</th>
                         <th class="text-center">Aksi</th>
@@ -40,7 +53,7 @@
                 <tbody>
                     @forelse($packages as $package)
                     <tr>
-                        <td style="min-width: 300px;">
+                        <td style="min-width: 260px;">
                             <div class="d-flex align-items-center">
                                 <div class="img-wrapper mr-3">
                                     <img src="{{ asset('storage/' . $package->image) }}" alt="{{ $package->name }}">
@@ -50,6 +63,9 @@
                                         {{ $package->name }}
                                         @if($package->is_pinned)
                                             <span class="pinned-badge">Pin</span>
+                                        @endif
+                                        @if($topPkgId === $package->id)
+                                            <span style="padding:2px 8px;border-radius:99px;background:#fef3c7;color:#b45309;font-size:0.62rem;font-weight:800;">FAVORIT</span>
                                         @endif
                                     </div>
                                     <small class="text-muted">Slug: {{ $package->slug }}</small>
@@ -66,6 +82,10 @@
                                 @endif
                                 <div class="current-price">Rp {{ number_format($package->current_price, 0, ',', '.') }}</div>
                             </div>
+                        </td>
+                        <td style="white-space: nowrap;">
+                            <div style="font-size:0.78rem;font-weight:800;color:#0369a1;">{{ number_format($package->views ?? 0) }} views</div>
+                            <div style="font-size:0.74rem;font-weight:700;color:#047857;">{{ number_format($package->booking_clicks ?? 0) }} klik WA</div>
                         </td>
                         <td>
                             @if($package->promo_badge)

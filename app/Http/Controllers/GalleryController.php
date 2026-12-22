@@ -49,6 +49,8 @@ class GalleryController extends Controller
         $gallery = Gallery::where('is_active', true)
                          ->findOrFail($id);
 
+        $gallery->increment('views');
+
         // Ambil foto terkait (rekomendasi)
         $relatedGalleries = Gallery::where('is_active', true)
                                   ->where('id', '!=', $gallery->id)

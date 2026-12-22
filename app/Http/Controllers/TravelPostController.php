@@ -43,6 +43,8 @@ class TravelPostController extends Controller
                     ->where('published_at', '<=', now())
                     ->firstOrFail();
 
+        $post->increment('views');
+
         // Ambil artikel terkait (kategori sama, kecuali artikel yang sedang dibuka)
         $relatedPosts = Post::where('category', $post->category)
                             ->where('id', '!=', $post->id)

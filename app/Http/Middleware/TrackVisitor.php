@@ -49,6 +49,7 @@ class TrackVisitor
             'profile',
             'profile/*',
             'lang/*',
+            'track-click/*',
             'up',
             'robots.txt',
             'sitemap.xml',

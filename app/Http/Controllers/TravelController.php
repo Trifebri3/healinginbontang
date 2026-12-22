@@ -51,6 +51,7 @@ class TravelController extends Controller
     {
         // Cari paket berdasarkan slug, jika tidak ada langsung 404
         $package = TravelPackage::where('slug', $slug)->firstOrFail();
+        $package->increment('views');
 
         return view('public.packages.show', compact('package'));
     }

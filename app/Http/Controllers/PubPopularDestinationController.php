@@ -53,6 +53,8 @@ class PubPopularDestinationController extends Controller
                                         ->where('is_active', true)
                                         ->firstOrFail();
 
+        $destination->increment('views');
+
         // Ambil destinasi terkait (rekomendasi)
         // Destinasi dengan kategori sama atau acak
         $relatedDestinations = PopularDestination::where('is_active', true)

@@ -57,6 +57,8 @@ class PublicRecommendationController extends Controller
                               ->where('is_active', true)
                               ->firstOrFail();
 
+        $item->increment('views');
+
         // Rekomendasi terkait dalam kategori yang sama
         $related = Recommendation::where('category', $item->category)
                                  ->where('id', '!=', $item->id)

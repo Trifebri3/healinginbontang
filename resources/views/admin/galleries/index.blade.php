@@ -22,6 +22,17 @@
     </div>
     @endif
 
+    @php
+        $totalGalViews = \App\Models\Gallery::sum('views');
+        $topGal = \App\Models\Gallery::orderByDesc('views')->first();
+        $topGalId = ($topGal && $topGal->views > 0) ? $topGal->id : null;
+    @endphp
+    @include('admin.partials.content_stats_bar', ['cards' => [
+        ['label' => 'Total Foto Galeri', 'value' => number_format(\App\Models\Gallery::count()), 'sub' => 'Foto terunggah', 'color' => '#0284c7'],
+        ['label' => 'Total Dilihat (Views)', 'value' => number_format($totalGalViews), 'sub' => 'Halaman detail galeri', 'color' => '#10b981'],
+        ['label' => 'Foto Paling Favorit', 'value' => $topGal->title ?? '-', 'sub' => $topGal ? number_format($topGal->views) . ' views' : 'Belum ada views', 'color' => '#f59e0b', 'highlight' => true, 'small_value' => true],
+    ]])
+
     <div class="custom-card shadow-sm">
         <div class="table-responsive">
             <table class="custom-table">
@@ -31,6 +42,7 @@
                         <th>Foto</th>
                         <th>Judul</th>
                         <th width="100">Tipe</th>
+                        <th width="90">Dilihat</th>
                         <th width="80">Urutan</th>
                         <th width="80">Status</th>
                         <th width="120" class="text-center">Aksi</th>
@@ -48,7 +60,12 @@
                             </div>
                         </td>
                         <td>
-                            <div class="gallery-title">{{ $item->title }}</div>
+                            <div class="gallery-title">
+                                {{ $item->title }}
+                                @if($topGalId === $item->id)
+                                    <span style="display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;background:#fef3c7;color:#b45309;font-size:0.65rem;font-weight:800;">FAVORIT</span>
+                                @endif
+                            </div>
                             @if($item->description)
                                 <div class="gallery-desc">{{ Str::limit($item->description, 50) }}</div>
                             @endif
@@ -59,6 +76,11 @@
                                 @elseif($item->type == 'large') Large (2x2)
                                 @else Wide (2x1)
                                 @endif
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span style="display:inline-block;padding:4px 9px;border-radius:99px;background:#f0f9ff;color:#0369a1;font-weight:800;font-size:0.75rem;">
+                                {{ number_format($item->views ?? 0) }}
                             </span>
                         </td>
                         <td class="text-center">
@@ -84,7 +106,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="empty-state">
+                        <td colspan="8" class="empty-state">
                             <div class="empty-state-content">
                                 <div class="empty-state-icon"></div>
                                 <p>Belum ada foto galeri</p>

@@ -22,6 +22,18 @@
     </div>
     @endif
 
+    @php
+        $totalPostCount = \App\Models\Post::count();
+        $totalPostViews = \App\Models\Post::sum('views');
+        $topPost = \App\Models\Post::orderByDesc('views')->first();
+        $topPostId = ($topPost && $topPost->views > 0) ? $topPost->id : null;
+    @endphp
+    @include('admin.partials.content_stats_bar', ['cards' => [
+        ['label' => 'Total Berita / Artikel', 'value' => number_format($totalPostCount), 'sub' => 'Artikel terdaftar', 'color' => '#0284c7'],
+        ['label' => 'Total Dilihat (Views)', 'value' => number_format($totalPostViews), 'sub' => 'Akumulasi pembaca', 'color' => '#10b981'],
+        ['label' => 'Artikel Paling Favorit', 'value' => $topPost->title ?? '-', 'sub' => $topPost ? number_format($topPost->views) . ' views' : 'Belum ada views', 'color' => '#f59e0b', 'highlight' => true, 'small_value' => true],
+    ]])
+
     <div class="custom-card shadow-sm">
         <div class="table-responsive">
             <table class="custom-table">
@@ -31,7 +43,8 @@
                         <th>Artikel</th>
                         <th>Kategori</th>
                         <th>Tanggal Terbit</th>
-                        <th>Dibaca</th>
+                        <th>Dilihat</th>
+                        <th>Baca</th>
                         <th width="120" class="text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -49,7 +62,12 @@
                                 </div>
                                 @endif
                                 <div class="post-details">
-                                    <div class="post-title">{{ Str::limit($post->title, 50) }}</div>
+                                    <div class="post-title">
+                                        {{ Str::limit($post->title, 50) }}
+                                        @if($topPostId === $post->id)
+                                            <span style="display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;background:#fef3c7;color:#b45309;font-size:0.68rem;font-weight:800;">FAVORIT</span>
+                                        @endif
+                                    </div>
                                     <div class="post-excerpt">{{ Str::limit($post->excerpt, 60) }}</div>
                                 </div>
                             </div>
@@ -61,6 +79,11 @@
                             <div class="date-info">
                                 {{ $post->published_at->format('d M Y') }}
                             </div>
+                        </td>
+                        <td>
+                            <span style="display:inline-block;padding:4px 10px;border-radius:99px;background:#f0f9ff;color:#0369a1;font-weight:800;font-size:0.78rem;">
+                                {{ number_format($post->views ?? 0) }} views
+                            </span>
                         </td>
                         <td>
                             <span class="read-time-badge">
@@ -82,7 +105,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="empty-state">
+                        <td colspan="7" class="empty-state">
                             <div class="empty-state-content">
                                 <div class="empty-state-icon"></div>
                                 <p>Belum ada artikel yang dibuat</p>

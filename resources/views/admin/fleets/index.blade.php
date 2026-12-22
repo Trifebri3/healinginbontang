@@ -18,6 +18,16 @@
         </div>
     @endif
 
+    @php
+        $totalFleetClicks = $fleets->sum('booking_clicks');
+        $topFleet = $fleets->sortByDesc('booking_clicks')->first();
+    @endphp
+    @include('admin.partials.content_stats_bar', ['cards' => [
+        ['label' => 'Total Armada', 'value' => number_format($fleets->count()), 'sub' => 'Kapal terdaftar', 'color' => '#0284c7'],
+        ['label' => 'Total Klik Booking WA', 'value' => number_format($totalFleetClicks), 'sub' => 'Minat charter kapal', 'color' => '#10b981'],
+        ['label' => 'Armada Paling Favorit', 'value' => $topFleet->name ?? '-', 'sub' => $topFleet ? number_format($topFleet->booking_clicks) . ' klik WA' : 'Belum ada data', 'color' => '#f59e0b', 'highlight' => true, 'small_value' => true],
+    ]])
+
     <div style="background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow-x: auto; box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);">
         <table style="width: 100%; border-collapse: collapse; min-width: 720px;">
             <thead style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
@@ -25,6 +35,7 @@
                     <th style="padding: 14px 18px; text-align: left; font-size: 0.78rem; color: #475569; text-transform: uppercase;">Kapal</th>
                     <th style="padding: 14px 18px; text-align: left; font-size: 0.78rem; color: #475569; text-transform: uppercase;">Kapasitas</th>
                     <th style="padding: 14px 18px; text-align: left; font-size: 0.78rem; color: #475569; text-transform: uppercase;">Harga Charter</th>
+                    <th style="padding: 14px 18px; text-align: center; font-size: 0.78rem; color: #475569; text-transform: uppercase;">Klik WA</th>
                     <th style="padding: 14px 18px; text-align: center; font-size: 0.78rem; color: #475569; text-transform: uppercase;">Urutan</th>
                     <th style="padding: 14px 18px; text-align: center; font-size: 0.78rem; color: #475569; text-transform: uppercase;">Status</th>
                     <th style="padding: 14px 18px; text-align: center; font-size: 0.78rem; color: #475569; text-transform: uppercase;">Aksi</th>
@@ -44,6 +55,9 @@
                         </td>
                         <td style="padding: 14px 18px; font-size: 0.86rem; color: #334155;">{{ $fleet->capacity ?? '-' }}</td>
                         <td style="padding: 14px 18px; font-size: 0.86rem; font-weight: 700; color: #047857;">{{ $fleet->charter_price_text ?? '-' }}</td>
+                        <td style="padding: 14px 18px; text-align: center;">
+                            <span style="display:inline-block;padding:4px 9px;border-radius:99px;background:#ecfdf5;color:#047857;font-weight:800;font-size:0.78rem;">{{ number_format($fleet->booking_clicks ?? 0) }}</span>
+                        </td>
                         <td style="padding: 14px 18px; text-align: center; font-size: 0.86rem; color: #475569;">{{ $fleet->order }}</td>
                         <td style="padding: 14px 18px; text-align: center;">
                             <span style="display: inline-block; padding: 4px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; {{ $fleet->is_active ? 'background: #dcfce7; color: #15803d;' : 'background: #fee2e2; color: #b91c1c;' }}">

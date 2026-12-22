@@ -22,6 +22,17 @@
     </div>
     @endif
 
+    @php
+        $totalDestViews = \App\Models\PopularDestination::sum('views');
+        $topDest = \App\Models\PopularDestination::orderByDesc('views')->first();
+        $topDestId = ($topDest && $topDest->views > 0) ? $topDest->id : null;
+    @endphp
+    @include('admin.partials.content_stats_bar', ['cards' => [
+        ['label' => 'Total Destinasi', 'value' => number_format(\App\Models\PopularDestination::count()), 'sub' => 'Destinasi terdaftar', 'color' => '#0284c7'],
+        ['label' => 'Total Dilihat (Views)', 'value' => number_format($totalDestViews), 'sub' => 'Halaman detail destinasi', 'color' => '#10b981'],
+        ['label' => 'Destinasi Paling Favorit', 'value' => $topDest->name ?? '-', 'sub' => $topDest ? number_format($topDest->views) . ' views' : 'Belum ada views', 'color' => '#f59e0b', 'highlight' => true, 'small_value' => true],
+    ]])
+
     <div class="custom-card shadow-sm">
         <div class="table-responsive">
             <table class="custom-table">
@@ -30,6 +41,7 @@
                         <th width="60">No</th>
                         <th>Destinasi</th>
                         <th>Deskripsi</th>
+                        <th width="100">Dilihat</th>
                         <th width="80">Urutan</th>
                         <th width="80">Status</th>
                         <th width="120" class="text-center">Aksi</th>
@@ -47,13 +59,23 @@
                                     <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}">
                                 </div>
                                 <div class="destination-details">
-                                    <div class="destination-name">{{ $item->name }}</div>
+                                    <div class="destination-name">
+                                        {{ $item->name }}
+                                        @if($topDestId === $item->id)
+                                            <span style="display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;background:#fef3c7;color:#b45309;font-size:0.65rem;font-weight:800;">FAVORIT</span>
+                                        @endif
+                                    </div>
                                     <div class="destination-slug">Slug: {{ $item->slug }}</div>
                                 </div>
                             </div>
                         </td>
                         <td>
                             <div class="destination-desc">{{ Str::limit($item->description, 80) }}</div>
+                        </td>
+                        <td class="text-center">
+                            <span style="display:inline-block;padding:4px 9px;border-radius:99px;background:#f0f9ff;color:#0369a1;font-weight:800;font-size:0.75rem;">
+                                {{ number_format($item->views ?? 0) }}
+                            </span>
                         </td>
                         <td class="text-center">
                             <span class="order-badge">{{ $item->order ?? 0 }}</span>
@@ -78,7 +100,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="empty-state">
+                        <td colspan="7" class="empty-state">
                             <div class="empty-state-content">
                                 <div class="empty-state-icon"></div>
                                 <p>Belum ada destinasi populer</p>

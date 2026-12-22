@@ -19,6 +19,20 @@ Route::get('/lang/{locale}', function ($locale) {
 |--------------------------------------------------------------------------
 */
 
+// Lightweight WhatsApp Booking Click Tracker (for Favorite Content Stats)
+Route::get('/track-click/{type}/{id}', function (string $type, int $id) {
+    $model = match ($type) {
+        'package' => \App\Models\TravelPackage::find($id),
+        'fleet' => \App\Models\Fleet::find($id),
+        'recommendation' => \App\Models\Recommendation::find($id),
+        default => null,
+    };
+    if ($model) {
+        $model->increment('booking_clicks');
+    }
+    return response()->noContent();
+})->whereNumber('id')->name('track.click');
+
 // URL: /packages
 Route::get('/packages', [TravelController::class, 'index'])->name('packages.index');
 

@@ -125,6 +125,11 @@
         }
         return strlen($ip) > 10 ? substr($ip, 0, 10) . '***' : $ip;
     };
+
+    // Ranking Berita & Konten Paling Favorit
+    $favPosts = \App\Models\Post::orderByDesc('views')->take(5)->get();
+    $favPackages = \App\Models\TravelPackage::orderByRaw('(booking_clicks * 3 + views) DESC')->take(5)->get();
+    $favDestinations = \App\Models\PopularDestination::orderByDesc('views')->take(5)->get();
 @endphp
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -344,6 +349,72 @@
                     </div>
                 @empty
                     <p style="font-size: 0.84rem; color: #94a3b8; margin: 0;">Belum ada data OS.</p>
+                @endforelse
+            </div>
+        </div>
+    </div>
+
+    {{-- Berita & Konten Paling Favorit --}}
+    <div class="dash-meta-grid">
+        <div class="panel-card">
+            <div class="panel-head">
+                <h3 class="panel-title">Berita Paling Favorit</h3>
+                <a href="{{ route('admin.posts.index') }}" class="panel-note" style="color:#0284c7;text-decoration:none;">Lihat semua &rarr;</a>
+            </div>
+            <div class="bar-list">
+                @php $maxFavPost = max((int) ($favPosts->first()->views ?? 0), 1); @endphp
+                @forelse($favPosts as $idx => $fp)
+                    <div class="bar-row">
+                        <div class="bar-row-top">
+                            <span class="bar-name" title="{{ $fp->title }}">#{{ $idx + 1 }} {{ $fp->title }}</span>
+                            <span class="bar-count">{{ number_format($fp->views ?? 0) }} views</span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill" style="width: {{ round((($fp->views ?? 0) / $maxFavPost) * 100) }}%;"></div></div>
+                    </div>
+                @empty
+                    <p style="font-size:0.84rem;color:#94a3b8;margin:0;">Belum ada data berita.</p>
+                @endforelse
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-head">
+                <h3 class="panel-title">Paket Wisata Terfavorit</h3>
+                <a href="{{ route('admin.packages.index') }}" class="panel-note" style="color:#0284c7;text-decoration:none;">Lihat semua &rarr;</a>
+            </div>
+            <div class="bar-list">
+                @php $maxFavPkg = max((int) ($favPackages->first()->views ?? 0), (int) ($favPackages->first()->booking_clicks ?? 0), 1); @endphp
+                @forelse($favPackages as $idx => $pkg)
+                    <div class="bar-row">
+                        <div class="bar-row-top">
+                            <span class="bar-name" title="{{ $pkg->name }}">#{{ $idx + 1 }} {{ $pkg->name }}</span>
+                            <span class="bar-count">{{ number_format($pkg->views ?? 0) }} views • {{ number_format($pkg->booking_clicks ?? 0) }} WA</span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill green" style="width: {{ round(((max($pkg->views ?? 0, $pkg->booking_clicks ?? 0)) / $maxFavPkg) * 100) }}%;"></div></div>
+                    </div>
+                @empty
+                    <p style="font-size:0.84rem;color:#94a3b8;margin:0;">Belum ada data paket.</p>
+                @endforelse
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-head">
+                <h3 class="panel-title">Destinasi Terfavorit</h3>
+                <a href="{{ route('admin.destinations.index') }}" class="panel-note" style="color:#0284c7;text-decoration:none;">Lihat semua &rarr;</a>
+            </div>
+            <div class="bar-list">
+                @php $maxFavDest = max((int) ($favDestinations->first()->views ?? 0), 1); @endphp
+                @forelse($favDestinations as $idx => $fd)
+                    <div class="bar-row">
+                        <div class="bar-row-top">
+                            <span class="bar-name" title="{{ $fd->name }}">#{{ $idx + 1 }} {{ $fd->name }}</span>
+                            <span class="bar-count">{{ number_format($fd->views ?? 0) }} views</span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill indigo" style="width: {{ round((($fd->views ?? 0) / $maxFavDest) * 100) }}%;"></div></div>
+                    </div>
+                @empty
+                    <p style="font-size:0.84rem;color:#94a3b8;margin:0;">Belum ada data destinasi.</p>
                 @endforelse
             </div>
         </div>
