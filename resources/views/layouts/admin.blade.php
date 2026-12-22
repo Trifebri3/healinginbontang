@@ -17,6 +17,7 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        html, body { max-width: 100%; overflow-x: hidden; }
         body { background-color: var(--admin-bg); display: flex; min-height: 100vh; overflow-x: hidden; }
 
         /* Sidebar Style */

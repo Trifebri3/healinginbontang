@@ -141,36 +141,39 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
-    .dash-wrap { display: flex; flex-direction: column; gap: 20px; }
+    .dash-wrap { display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 100%; min-width: 0; }
     .dash-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
-    .dash-title { font-size: 1.55rem; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.02em; }
-    .dash-sub { font-size: 0.88rem; color: #64748b; margin: 4px 0 0; }
-    .dash-chip-live { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 0.78rem; font-weight: 700; }
-    .dash-chip-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .dash-title { font-size: 1.5rem; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.02em; }
+    .dash-sub { font-size: 0.86rem; color: #64748b; margin: 4px 0 0; }
+    .dash-chip-live { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+    .dash-chip-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; }
-    .kpi-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); }
-    .kpi-label { font-size: 0.76rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-value { font-size: 1.65rem; font-weight: 800; color: #0f172a; line-height: 1.15; font-variant-numeric: tabular-nums; }
-    .kpi-foot { font-size: 0.76rem; font-weight: 600; color: #64748b; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 12px; width: 100%; min-width: 0; }
+    .kpi-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); min-width: 0; overflow: hidden; }
+    .kpi-label { font-size: 0.72rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; color: #0f172a; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .kpi-foot { font-size: 0.74rem; font-weight: 600; color: #64748b; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .trend-up { background: #dcfce7; color: #15803d; padding: 2px 7px; border-radius: 99px; font-weight: 700; font-size: 0.72rem; }
     .trend-down { background: #fee2e2; color: #b91c1c; padding: 2px 7px; border-radius: 99px; font-weight: 700; font-size: 0.72rem; }
     .trend-flat { background: #f1f5f9; color: #475569; padding: 2px 7px; border-radius: 99px; font-weight: 700; font-size: 0.72rem; }
 
-    .dash-charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
-    .dash-meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .dash-bottom-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+    .dash-charts-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; width: 100%; min-width: 0; }
+    .dash-meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; min-width: 0; }
+    .dash-bottom-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; width: 100%; min-width: 0; }
 
-    .panel-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03); }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .panel-title { font-size: 0.96rem; font-weight: 800; color: #0f172a; margin: 0; }
-    .panel-note { font-size: 0.75rem; color: #64748b; font-weight: 600; }
+    .panel-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03); min-width: 0; max-width: 100%; overflow: hidden; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .panel-title { font-size: 0.94rem; font-weight: 800; color: #0f172a; margin: 0; }
+    .panel-note { font-size: 0.74rem; color: #64748b; font-weight: 600; white-space: nowrap; }
 
-    .bar-list { display: flex; flex-direction: column; gap: 11px; }
-    .bar-row { display: flex; flex-direction: column; gap: 5px; }
-    .bar-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; }
-    .bar-name { color: #1e293b; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .bar-count { color: #475569; font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .chart-box { position: relative; height: 250px; width: 100%; min-width: 0; }
+    .chart-box canvas { max-width: 100% !important; }
+
+    .bar-list { display: flex; flex-direction: column; gap: 11px; min-width: 0; width: 100%; }
+    .bar-row { display: flex; flex-direction: column; gap: 5px; min-width: 0; width: 100%; }
+    .bar-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.8rem; min-width: 0; }
+    .bar-name { color: #1e293b; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 auto; }
+    .bar-count { color: #475569; font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0; white-space: nowrap; }
     .bar-track { height: 7px; border-radius: 99px; background: #f1f5f9; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #0284c7, #38bdf8); }
     .bar-fill.green { background: linear-gradient(90deg, #059669, #34d399); }
@@ -205,8 +208,21 @@
     .act-approve { background: #0284c7; color: #ffffff; }
     .act-reject { background: #fee2e2; color: #b91c1c; }
 
-    @media (max-width: 1100px) {
-        .dash-charts-grid, .dash-meta-grid, .dash-bottom-grid { grid-template-columns: 1fr; }
+    @media (max-width: 1280px) {
+        .dash-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1080px) {
+        .dash-charts-grid, .dash-bottom-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 720px) {
+        .dash-meta-grid { grid-template-columns: minmax(0, 1fr); }
+        .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .panel-card { padding: 14px; }
+        .seo-grid { grid-template-columns: 1fr; }
+        .chart-box { height: 220px; }
+    }
+    @media (max-width: 400px) {
+        .kpi-grid { grid-template-columns: minmax(0, 1fr); }
     }
 </style>
 
@@ -283,7 +299,7 @@
                 <h3 class="panel-title">Tren Kunjungan (14 Hari Terakhir)</h3>
                 <span class="panel-note">Total vs Pengunjung Unik</span>
             </div>
-            <div style="position: relative; height: 260px;">
+            <div class="chart-box">
                 <canvas id="visitorChart"></canvas>
             </div>
         </div>
@@ -293,7 +309,7 @@
                 <h3 class="panel-title">Distribusi Perangkat</h3>
                 <span class="panel-note">{{ number_format($totalVisits) }} hits</span>
             </div>
-            <div style="position: relative; height: 260px; display: flex; align-items: center; justify-content: center;">
+            <div class="chart-box" style="display: flex; align-items: center; justify-content: center;">
                 <canvas id="deviceChart"></canvas>
             </div>
         </div>
@@ -464,9 +480,15 @@
                                 </td>
                                 <td>
                                     @if(!$testi->is_active)
-                                        <a href="{{ url('/admin/testimonial/approve/'.$testi->id.'/1') }}" class="act-btn act-approve" onclick="return confirm('Setujui testimoni ini?')">Approve</a>
+                                        <form action="{{ route('admin.testimonials.approve', ['id' => $testi->id, 'status' => 1]) }}" method="POST" style="display:inline;" onsubmit="return confirm('Setujui testimoni ini?')">
+                                            @csrf
+                                            <button type="submit" class="act-btn act-approve" style="border:none;cursor:pointer;">Approve</button>
+                                        </form>
                                     @else
-                                        <a href="{{ url('/admin/testimonial/approve/'.$testi->id.'/0') }}" class="act-btn act-reject" onclick="return confirm('Nonaktifkan testimoni ini?')">Nonaktifkan</a>
+                                        <form action="{{ route('admin.testimonials.approve', ['id' => $testi->id, 'status' => 0]) }}" method="POST" style="display:inline;" onsubmit="return confirm('Nonaktifkan testimoni ini?')">
+                                            @csrf
+                                            <button type="submit" class="act-btn act-reject" style="border:none;cursor:pointer;">Nonaktifkan</button>
+                                        </form>
                                     @endif
                                 </td>
                             </tr>
