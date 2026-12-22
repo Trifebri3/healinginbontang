@@ -11,18 +11,26 @@ class TravelPackage extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 
+        'name',
         'name_en',
-        'slug', 
-        'image', 
+        'slug',
+        'image',
         'duration',
         'duration_en',
-        'rating', 
-        'old_price', 
-        'current_price', 
+        'rating',
+        'old_price',
+        'current_price',
         'promo_badge',
-        'sort_order', // Tambahkan ini
-        'is_pinned'   // Tambahkan ini
+        'description',
+        'meeting_point',
+        'participant_note',
+        'price_note',
+        'includes',
+        'excludes',
+        'itinerary',
+        'terms',
+        'sort_order',
+        'is_pinned',
     ];
 
     public function getNameAttribute($value)
@@ -75,5 +83,37 @@ class TravelPackage extends Model
         return $query->orderBy('is_pinned', 'desc')
                      ->orderBy('sort_order', 'asc')
                      ->orderBy('created_at', 'desc');
+    }
+
+    private function splitLines(?string $text): array
+    {
+        if (empty($text)) {
+            return [];
+        }
+        return array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $text))));
+    }
+
+    public function getIncludesListAttribute(): array
+    {
+        return $this->splitLines($this->includes);
+    }
+
+    public function getExcludesListAttribute(): array
+    {
+        return $this->splitLines($this->excludes);
+    }
+
+    public function getItineraryListAttribute(): array
+    {
+        $items = [];
+        foreach ($this->splitLines($this->itinerary) as $line) {
+            if (str_contains($line, '|')) {
+                [$time, $desc] = array_map('trim', explode('|', $line, 2));
+                $items[] = ['time' => $time, 'desc' => $desc];
+            } else {
+                $items[] = ['time' => '', 'desc' => $line];
+            }
+        }
+        return $items;
     }
 }

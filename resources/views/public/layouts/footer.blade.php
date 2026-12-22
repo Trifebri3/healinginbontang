@@ -1,8 +1,16 @@
 @php
     $heroSetting = \App\Models\HeroSetting::first();
+    $site = \App\Models\SiteSetting::current();
     $footerWa = $heroSetting->wa_link ?? '6281252118668';
     $footerWaClean = preg_replace('/[^0-9]/', '', $footerWa);
     $footerWaNumber = !empty($footerWaClean) ? $footerWaClean : '6281252118668';
+    $footerEmail = $site->email ?? 'healinginbontang@gmail.com';
+    $footerPhone = $site->phone_display ?? ('+' . substr($footerWaNumber, 0, 2) . ' ' . substr($footerWaNumber, 2, 3) . '-' . substr($footerWaNumber, 5, 4) . '-' . substr($footerWaNumber, 9));
+    $footerAddress = $site->address ?? __('Bontang, Kalimantan Timur');
+    $footerTagline = $site->tagline ?? __('Menyediakan pengalaman wisata bahari terbaik dan tak terlupakan di Kota Bontang.');
+    $igUrl = $site->instagram_url ?? 'https://www.instagram.com/healinginbontang';
+    $tiktokUrl = $site->tiktok_url ?? 'https://www.tiktok.com/@healinginbontang';
+    $fbUrl = $site->facebook_url ?? 'https://www.facebook.com/share/1DEk3UQwbk/';
 @endphp
 
 <style>
@@ -138,20 +146,20 @@
                         <img src="{{ asset('logofooter.png') }}" alt="Healing in Bontang Logo" class="footer-main-logo" width="70" height="72" loading="lazy">
                     </picture>
                 </div>
-                <h2 class="footer-logo">Healing in <span class="text-blue-light">Bontang</span></h2>
-                <p class="footer-tagline">{{ __('Menyediakan pengalaman wisata bahari terbaik dan tak terlupakan di Kota Bontang.') }}</p>
+                <h2 class="footer-logo">{{ $site->site_name ?? 'Healing in Bontang' }}</h2>
+                <p class="footer-tagline">{{ $footerTagline }}</p>
 
 <div class="social-links">
     <!-- Instagram -->
-    <a href="https://www.instagram.com/healinginbontang?igsh=c2xwdm1pYnk2cG9q" target="_blank" rel="noopener noreferrer" class="social-item" title="Instagram" aria-label="Instagram">
+    <a href="{{ $igUrl }}" target="_blank" rel="noopener noreferrer" class="social-item" title="Instagram" aria-label="Instagram">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
     </a>
     <!-- TikTok -->
-    <a href="https://www.tiktok.com/@healinginbontang?_r=1&_t=ZS-96ZLVrhvVKr" target="_blank" rel="noopener noreferrer" class="social-item" title="TikTok" aria-label="TikTok">
+    <a href="{{ $tiktokUrl }}" target="_blank" rel="noopener noreferrer" class="social-item" title="TikTok" aria-label="TikTok">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a4 4 0 0 0-4 4"/></svg>
     </a>
     <!-- Facebook -->
-    <a href="https://www.facebook.com/share/1DEk3UQwbk/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="social-item" title="Facebook" aria-label="Facebook">
+    <a href="{{ $fbUrl }}" target="_blank" rel="noopener noreferrer" class="social-item" title="Facebook" aria-label="Facebook">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
     </a>
     <!-- WhatsApp -->
@@ -184,14 +192,14 @@
 <!-- Contact Section -->
 <div class="footer-contact" data-aos="fade-up" data-aos-delay="200">
     <h3 class="footer-title">{{ __('Kontak Kami') }}</h3>
-    <p>{{ __('Bontang, Kalimantan Timur') }}</p>
+    <p>{{ $footerAddress }}</p>
     <p>
-        WhatsApp: 
+        WhatsApp:
         <a href="https://wa.me/{{ $footerWaNumber }}" target="_blank" rel="noopener noreferrer" style="color: #94a3b8; text-decoration: none; transition: 0.3s;">
-            +{{ substr($footerWaNumber, 0, 2) }} {{ substr($footerWaNumber, 2, 3) }}-{{ substr($footerWaNumber, 5, 4) }}-{{ substr($footerWaNumber, 9) }}
+            {{ $footerPhone }}
         </a>
     </p>
-    <p>Email: <a href="mailto:healinginbontang@gmail.com" style="color: #94a3b8; text-decoration: none;">healinginbontang@gmail.com</a></p>
+    <p>Email: <a href="mailto:{{ $footerEmail }}" style="color: #94a3b8; text-decoration: none;">{{ $footerEmail }}</a></p>
 </div>
 
 

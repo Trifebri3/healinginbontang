@@ -177,10 +177,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 use App\Http\Controllers\Admin\RecommendationController as AdminRecommendationController;
+use App\Http\Controllers\Admin\FleetController as AdminFleetController;
+use App\Http\Controllers\Admin\SiteSettingController as AdminSiteSettingController;
+
 Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
     Route::post('recommendations/setting', [AdminRecommendationController::class, 'updateSetting'])->name('recommendations.setting');
     Route::get('recommendations/{id}/toggle', [AdminRecommendationController::class, 'toggleItem'])->name('recommendations.toggle');
     Route::resource('recommendations', AdminRecommendationController::class);
+
+    // Armada / Kapal Wisata
+    Route::resource('fleets', AdminFleetController::class);
+
+    // Pengaturan Situs (Kontak, Footer, Sosmed, Judul Section, CTA)
+    Route::get('site-settings', [AdminSiteSettingController::class, 'index'])->name('site-settings.index');
+    Route::post('site-settings', [AdminSiteSettingController::class, 'update'])->name('site-settings.update');
 });
 
 /*

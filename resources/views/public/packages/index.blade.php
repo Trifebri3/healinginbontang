@@ -64,7 +64,7 @@
                         <h3 class="tour-title">{{ $item->name }}</h3>
 
                         <div style="display:inline-flex;align-items:center;gap:5px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;margin-bottom:10px;width:fit-content;">
-                            <span>{{ __('Tanpa Minimal Peserta • Mulai 1 Orang') }}</span>
+                            <span>{{ $item->participant_note ?? __('Tanpa Minimal Peserta') }}</span>
                         </div>
 
                         <div class="tour-price">
@@ -77,16 +77,24 @@
                             </div>
                         </div>
 
-                        <ul style="list-style:none;padding:10px 12px;margin:0 0 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;">
-                            <li>&#10003; {{ __('Kapal wisata PP, BBM & nahkoda berlisensi') }}</li>
-                            <li>&#10003; {{ __('Pelampung SNI & peralatan snorkeling') }}</li>
-                            <li>&#10003; {{ __('Pemandu lokal, kotak P3K & dokumentasi foto') }}</li>
-                        </ul>
+                        @if(!empty($item->includes_list))
+                            <ul style="list-style:none;padding:10px 12px;margin:0 0 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;">
+                                @foreach($item->includes_list as $inc)
+                                    <li>&#10003; {{ $inc }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
 
-                        <p style="font-size:11px;color:#64748b;margin:0 0 12px;line-height:1.4;">
-                            <strong>{{ __('Jadwal:') }}</strong> 08.00–15.00 WITA • {{ __('Dermaga Tanjung Laut') }}<br>
-                            <strong>{{ __('Belum termasuk:') }}</strong> {{ __('belanja pribadi & transport luar kota.') }}
-                        </p>
+                        @if(!empty($item->meeting_point) || !empty($item->excludes))
+                            <p style="font-size:11px;color:#64748b;margin:0 0 12px;line-height:1.4;">
+                                @if(!empty($item->meeting_point))
+                                    <strong>{{ __('Titik Kumpul:') }}</strong> {{ $item->meeting_point }}@if(!empty($item->excludes))<br>@endif
+                                @endif
+                                @if(!empty($item->excludes))
+                                    <strong>{{ __('Belum termasuk:') }}</strong> {{ $item->excludes }}
+                                @endif
+                            </p>
+                        @endif
                         
                         <div class="tour-actions mt-3" style="grid-template-columns: 1fr;">
                             <a href="https://wa.me/6281252118668?text={{ urlencode(__('Halo Healing In Bontang, saya ingin booking paket wisata ' . $item->name . ' (Rp ' . number_format($item->current_price, 0, ',', '.') . '/orang). Mohon info ketersediaan jadwal.')) }}" target="_blank" rel="noopener noreferrer" class="tour-button-fill" style="background:#16a34a;">

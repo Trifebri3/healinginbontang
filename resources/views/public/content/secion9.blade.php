@@ -1,4 +1,5 @@
 @php
+    $site = \App\Models\SiteSetting::current();
     $testimonials = \App\Models\Testimonial::where('is_active', true)->latest()->take(3)->get();
 @endphp
 
@@ -147,9 +148,9 @@
 <section class="testi-section-compact" id="testimoni">
     <div class="container-testi">
         <div class="testi-head-wrap" data-aos="fade-up">
-            <span class="testi-badge-top">{{ __('Testimoni Pelanggan') }}</span>
-            <h2 class="testi-main-title">{{ __('Pengalaman Nyata') }} <span>{{ __('Wisatawan') }}</span></h2>
-            <p class="testi-sub-title">{{ __('Cerita asli dari mereka yang telah menjelajahi keindahan laut Bontang bersama kami.') }}</p>
+            <span class="testi-badge-top">{{ $site->testi_eyebrow ?? __('Testimoni Pelanggan') }}</span>
+            <h2 class="testi-main-title">{{ $site->testi_title ?? __('Pengalaman Nyata Wisatawan') }}</h2>
+            <p class="testi-sub-title">{{ $site->testi_subtitle ?? __('Cerita asli dari mereka yang telah menjelajahi keindahan laut Bontang bersama kami.') }}</p>
         </div>
 
         <div class="testi-cards-grid">

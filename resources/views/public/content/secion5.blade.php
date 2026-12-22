@@ -1,4 +1,5 @@
 @php
+    $site = \App\Models\SiteSetting::current();
     $posts = \App\Models\Post::where('published_at', '<=', now())
             ->orderBy('published_at', 'desc')
             ->take(3)
@@ -202,9 +203,9 @@
     <div class="container-artikel">
         {{-- Section Header --}}
         <div class="artikel-head-wrap" data-aos="fade-up">
-            <span class="artikel-badge-top">{{ __('Berita & Edukasi') }}</span>
-            <h2 class="artikel-main-title">{{ __('Inspirasi') }} <span>{{ __('Perjalanan') }}</span></h2>
-            <p class="artikel-sub-title">{{ __('Tips, panduan, dan cerita seru seputar wisata Bontang.') }}</p>
+            <span class="artikel-badge-top">{{ $site->artikel_eyebrow ?? __('Berita & Edukasi') }}</span>
+            <h2 class="artikel-main-title">{{ $site->artikel_title ?? __('Inspirasi Perjalanan') }}</h2>
+            <p class="artikel-sub-title">{{ $site->artikel_subtitle ?? __('Tips, panduan, dan cerita seru seputar wisata Bontang.') }}</p>
         </div>
 
         {{-- Stack of Top 3 Articles --}}

@@ -1,4 +1,5 @@
 @php
+    $site = \App\Models\SiteSetting::current();
     $destinations = \App\Models\PopularDestination::where('is_active', true)
                     ->orderBy('order', 'asc')
                     ->get();
@@ -121,9 +122,9 @@
 <section class="desti-section-compact" id="destinasi">
     <div class="container-desti">
         <div class="desti-header-row">
-            <span class="desti-pill-tag">{{ __('Destinasi Pilihan') }}</span>
-            <h2 class="desti-heading">{{ __('Jelajahi Keindahan') }} <span>{{ __('Bontang') }}</span></h2>
-            <p class="desti-sub">{{ __('Seluruh destinasi bahari unggulan Kota Bontang yang dapat dikunjungi bersama kami.') }}</p>
+            <span class="desti-pill-tag">{{ $site->desti_eyebrow ?? __('Destinasi Pilihan') }}</span>
+            <h2 class="desti-heading">{{ $site->desti_title ?? __('Jelajahi Keindahan Bontang') }}</h2>
+            <p class="desti-sub">{{ $site->desti_subtitle ?? __('Seluruh destinasi bahari unggulan Kota Bontang yang dapat dikunjungi bersama kami.') }}</p>
         </div>
 
         <div class="desti-inline-grid">

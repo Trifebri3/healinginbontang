@@ -26,15 +26,25 @@ public function store(Request $request)
 {
     // 1. Validate the incoming data
     $validatedData = $request->validate([
-        'name'          => 'required|string|max:255',
-        'name_en'       => 'nullable|string|max:255',
-        'duration'      => 'required|string',
-        'duration_en'   => 'nullable|string',
-        'current_price' => 'required|numeric',
-        'old_price'     => 'nullable|numeric',
-        'image'         => 'required|image|mimes:jpeg,png,jpg|max:2048',
-        'sort_order'    => 'nullable|integer',
-        'is_pinned'     => 'nullable|boolean'
+        'name'             => 'required|string|max:255',
+        'name_en'          => 'nullable|string|max:255',
+        'duration'         => 'required|string',
+        'duration_en'      => 'nullable|string',
+        'rating'           => 'nullable|integer|min:1|max:5',
+        'promo_badge'      => 'nullable|string|max:100',
+        'current_price'    => 'required|numeric',
+        'old_price'        => 'nullable|numeric',
+        'description'      => 'nullable|string',
+        'meeting_point'    => 'nullable|string|max:255',
+        'participant_note' => 'nullable|string|max:150',
+        'price_note'       => 'nullable|string|max:150',
+        'includes'         => 'nullable|string',
+        'excludes'         => 'nullable|string',
+        'itinerary'        => 'nullable|string',
+        'terms'            => 'nullable|string',
+        'image'            => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+        'sort_order'       => 'nullable|integer',
+        'is_pinned'        => 'nullable|boolean',
     ]);
 
     // 2. Handle the checkbox logic using the validated data array
@@ -62,15 +72,25 @@ public function store(Request $request)
 
     // 1. Capture the validated data directly into an array
     $validatedData = $request->validate([
-        'name'          => 'required|string|max:255',
-        'name_en'       => 'nullable|string|max:255',
-        'duration'      => 'required|string',
-        'duration_en'   => 'nullable|string',
-        'current_price' => 'required|numeric',
-        'old_price'     => 'nullable|numeric', // Included if you are updating it too
-        'image'         => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-        'sort_order'    => 'nullable|integer',
-        'is_pinned'     => 'nullable|boolean'
+        'name'             => 'required|string|max:255',
+        'name_en'          => 'nullable|string|max:255',
+        'duration'         => 'required|string',
+        'duration_en'      => 'nullable|string',
+        'rating'           => 'nullable|integer|min:1|max:5',
+        'promo_badge'      => 'nullable|string|max:100',
+        'current_price'    => 'required|numeric',
+        'old_price'        => 'nullable|numeric',
+        'description'      => 'nullable|string',
+        'meeting_point'    => 'nullable|string|max:255',
+        'participant_note' => 'nullable|string|max:150',
+        'price_note'       => 'nullable|string|max:150',
+        'includes'         => 'nullable|string',
+        'excludes'         => 'nullable|string',
+        'itinerary'        => 'nullable|string',
+        'terms'            => 'nullable|string',
+        'image'            => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+        'sort_order'       => 'nullable|integer',
+        'is_pinned'        => 'nullable|boolean',
     ]);
 
     // 2. Handle checkbox using the validated array

@@ -1,4 +1,5 @@
 @php
+    $site = \App\Models\SiteSetting::current();
     $galleries = \App\Models\Gallery::where('is_active', true)
         ->orderBy('order', 'asc')
         ->orderBy('id', 'desc')
@@ -122,9 +123,9 @@
     <div class="container-galeri">
         {{-- Section Header --}}
         <div class="galeri-head-wrap">
-            <span class="galeri-badge-top">{{ __('Galeri Perjalanan') }}</span>
-            <h2 class="galeri-main-title">{{ __('Momen Seru di') }} <span>{{ __('Bontang') }}</span></h2>
-            <p class="galeri-sub-title">{{ __('Dokumentasi langsung perjalanan, keindahan destinasi, dan pengalaman wisata bersama kami.') }}</p>
+            <span class="galeri-badge-top">{{ $site->galeri_eyebrow ?? __('Galeri Perjalanan') }}</span>
+            <h2 class="galeri-main-title">{{ $site->galeri_title ?? __('Momen Seru di Bontang') }}</h2>
+            <p class="galeri-sub-title">{{ $site->galeri_subtitle ?? __('Dokumentasi langsung perjalanan, keindahan destinasi, dan pengalaman wisata bersama kami.') }}</p>
         </div>
 
         {{-- Direct Gallery Grid --}}

@@ -1,5 +1,10 @@
 @php
     $hero = \App\Models\HeroSetting::first();
+    $site = \App\Models\SiteSetting::current();
+    $heroNoMinLabel = $site->hero_no_min_label ?? __('Tanpa Minimal Peserta');
+    $heroTrustPills = ($site && !empty($site->hero_trust_pills_list))
+        ? $site->hero_trust_pills_list
+        : [__('Aman & Terpercaya'), __('Armada Terawat'), __('Ramah Lingkungan')];
 
     // Format embed video (mendukung watch?v=, youtu.be/, embed/, shorts/)
     $rawUrl = $hero->video_url ?? 'https://www.youtube.com/watch?v=fJA1kar8ihE';
@@ -429,27 +434,27 @@
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                     <polyline points="22 4 12 14.01 9 11.01"></polyline>
                 </svg>
-                <span>{{ __('Tanpa Minimal Peserta') }}</span>
+                <span>{{ $heroNoMinLabel }}</span>
             </div>
-            <div class="trust-pill">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                </svg>
-                <span>{{ __('Aman & Terpercaya') }}</span>
-            </div>
-            <div class="trust-pill">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2 21h20M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.26.59 4.39 1.62 6.22"></path>
-                    <path d="M12 10V2"></path>
-                </svg>
-                <span>{{ __('Armada Terawat') }}</span>
-            </div>
-            <div class="trust-pill">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.93V18a1 1 0 0 1-2 0v-1.07A6 6 0 0 1 6.07 12H5a1 1 0 0 1 0-2h1.07A6 6 0 0 1 11 4.07V3a1 1 0 0 1 2 0v1.07A6 6 0 0 1 17.93 10H19a1 1 0 0 1 0 2h-1.07A6 6 0 0 1 13 16.93z"></path>
-                </svg>
-                <span>{{ __('Ramah Lingkungan') }}</span>
-            </div>
+            @foreach($heroTrustPills as $pillIdx => $pillLabel)
+                <div class="trust-pill">
+                    @if($pillIdx === 0)
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    @elseif($pillIdx === 1)
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 21h20M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.26.59 4.39 1.62 6.22"></path>
+                            <path d="M12 10V2"></path>
+                        </svg>
+                    @else
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.93V18a1 1 0 0 1-2 0v-1.07A6 6 0 0 1 6.07 12H5a1 1 0 0 1 0-2h1.07A6 6 0 0 1 11 4.07V3a1 1 0 0 1 2 0v1.07A6 6 0 0 1 17.93 10H19a1 1 0 0 1 0 2h-1.07A6 6 0 0 1 13 16.93z"></path>
+                        </svg>
+                    @endif
+                    <span>{{ $pillLabel }}</span>
+                </div>
+            @endforeach
         </div>
     </div>
 </section>

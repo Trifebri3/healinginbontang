@@ -134,22 +134,26 @@
     }
 </style>
 
+@php
+    $site = \App\Models\SiteSetting::current();
+    $whyImg = ($site && $site->why_image) ? asset('storage/' . $site->why_image) : asset('images/kapal.jpg');
+@endphp
 <section class="why-us-minimal" id="keunggulan">
     <div class="container-custom">
         <div class="why-us-grid">
-            {{-- Left Side: Compact Boat Image --}}
+            {{-- Left Side: Compact Boat Image (Dynamic from SiteSetting) --}}
             <div class="why-us-media">
-                <img src="{{ asset('images/kapal.jpg') }}" alt="Kapal Wisata Healing in Bontang" loading="lazy">
+                <img src="{{ $whyImg }}" alt="{{ $site->why_title ?? 'Kapal Wisata Healing in Bontang' }}" loading="lazy">
             </div>
 
-            {{-- Right Side: Direct Content --}}
+            {{-- Right Side: Direct Content (Dynamic from SiteSetting) --}}
             <div class="why-us-content">
-                <span class="why-us-badge">{{ __('Keunggulan Layanan') }}</span>
+                <span class="why-us-badge">{{ $site->why_badge ?? __('Keunggulan Layanan') }}</span>
                 <h2 class="why-us-title">
-                    {{ __('Mengapa Memilih') }} <span>{{ __('Healing In Bontang?') }}</span>
+                    {{ $site->why_title ?? __('Mengapa Memilih Healing In Bontang?') }}
                 </h2>
                 <p class="why-us-desc">
-                    {{ __('Kami siap memastikan perjalanan wisata Anda di Kota Bontang aman, menyenangkan, dan berkesan.') }}
+                    {{ $site->why_subtitle ?? __('Kami siap memastikan perjalanan wisata Anda di Kota Bontang aman, menyenangkan, dan berkesan.') }}
                 </p>
 
                 {{-- Poin Keunggulan Dinamis dari Admin Panel --}}

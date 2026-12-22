@@ -63,6 +63,14 @@
 </script>
 
 <!-- Structured Data (Schema.org @graph for LocalBusiness, WebSite, FAQPage, SEO, AEO & GEO) -->
+@php
+    $__site = \App\Models\SiteSetting::current();
+    $__hero = \App\Models\HeroSetting::first();
+    $__waRaw = preg_replace('/[^0-9]/', '', $__hero->wa_link ?? '6281252118668');
+    $__waNum = !empty($__waRaw) ? $__waRaw : '6281252118668';
+    $__schemaEmail = $__site->email ?? 'healinginbontang@gmail.com';
+    $__schemaName = $__site->site_name ?? 'Healing in Bontang';
+@endphp
 <script type="application/ld+json">
 {
   "@@context": "https://schema.org",
@@ -70,7 +78,7 @@
     {
       "@@type": "TravelAgency",
       "@id": "{{ url('/') }}#organization",
-      "name": "Healing in Bontang",
+      "name": "{{ $__schemaName }}",
       "alternateName": [
         "Healing In Bontang",
         "Wisata Bahari Bontang",
@@ -81,8 +89,8 @@
       "logo": "{{ asset('images/logo.png') }}",
       "image": "{{ asset('images/kapal.jpg') }}",
       "description": "Jasa wisata bahari dan ekowisata resmi di Kota Bontang: Paket Pulau Beras Basah, Pulau Segajah, Snorkeling, dan Sewa Kapal Wisata.",
-      "telephone": "+6281252118668",
-      "email": "hello@healinginbontang.com",
+      "telephone": "+{{ $__waNum }}",
+      "email": "{{ $__schemaEmail }}",
       "priceRange": "Rp 150.000 - Rp 1.500.000",
       "currenciesAccepted": "IDR",
       "paymentAccepted": "Cash, Bank Transfer, QRIS",

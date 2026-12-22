@@ -26,6 +26,11 @@
             </a>
         </li>
         <li>
+            <a href="{{ route('admin.fleets.index') }}" class="{{ request()->routeIs('admin.fleets.*') ? 'active' : '' }}">
+                Armada Kapal
+            </a>
+        </li>
+        <li>
             <a href="{{ route('admin.features.index') }}" class="{{ request()->routeIs('admin.features.*') ? 'active' : '' }}">
                 Fitur & Keunggulan
             </a>
@@ -68,6 +73,11 @@
         <li>
             <a href="{{ url('/admin/testimonials') }}" class="{{ request()->is('admin/testimonials*') ? 'active' : '' }}">
                 Moderasi Testimoni
+            </a>
+        </li>
+        <li>
+            <a href="{{ route('admin.site-settings.index') }}" class="{{ request()->routeIs('admin.site-settings.*') ? 'active' : '' }}">
+                Pengaturan Situs
             </a>
         </li>
 

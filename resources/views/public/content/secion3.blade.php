@@ -1,5 +1,6 @@
 @php
     $heroSetting = \App\Models\HeroSetting::first();
+    $site = \App\Models\SiteSetting::current();
     $rawWa = $heroSetting->wa_link ?? '6281252118668';
     $waClean = preg_replace('/[^0-9]/', '', $rawWa);
     $waNumber = !empty($waClean) ? $waClean : '6281252118668';
@@ -399,15 +400,17 @@
 
 <section class="paket-section-compact" id="paket">
     <div class="container-custom-pkg">
-        {{-- Section Header --}}
+        {{-- Section Header (Dynamic from SiteSetting) --}}
         <div class="paket-header-bar">
-            <span class="paket-eyebrow">{{ __('Harga & Fasilitas Lengkap') }}</span>
-            <h2>{{ __('Paket Wisata') }} <span>{{ __('Healing in Bontang') }}</span></h2>
-            <p>{{ __('Semua harga, fasilitas, jadwal perjalanan, dan info penting langsung tampil di bawah tanpa perlu klik sana-sini. Klik tombol hanya saat siap booking.') }}</p>
-            <div class="paket-no-min-banner">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                <span>{{ __('Tidak Ada Minimal Peserta — Berangkat Mulai 1 Orang Maupun Rombongan!') }}</span>
-            </div>
+            <span class="paket-eyebrow">{{ $site->pkg_eyebrow ?? __('Harga & Fasilitas Lengkap') }}</span>
+            <h2>{{ $site->pkg_title ?? __('Paket Wisata Healing in Bontang') }}</h2>
+            <p>{{ $site->pkg_subtitle ?? __('Semua harga, fasilitas, jadwal perjalanan, dan info penting langsung tampil di bawah tanpa perlu klik sana-sini. Klik tombol hanya saat siap booking.') }}</p>
+            @if(!empty($site->pkg_banner_text))
+                <div class="paket-no-min-banner">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    <span>{{ $site->pkg_banner_text }}</span>
+                </div>
+            @endif
         </div>
 
         {{-- Packages Grid (All Info Inline) --}}
@@ -443,12 +446,14 @@
                                 </span>
                                 <span class="pkg-meta-chip no-min">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
-                                    {{ __('Tanpa Minimal Peserta') }}
+                                    {{ $item->participant_note ?? __('Tanpa Minimal Peserta') }}
                                 </span>
-                                <span class="pkg-meta-chip">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                                    {{ __('Dermaga Tanjung Laut') }}
-                                </span>
+                                @if(!empty($item->meeting_point))
+                                    <span class="pkg-meta-chip">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                        {{ $item->meeting_point }}
+                                    </span>
+                                @endif
                             </div>
 
                             <h3 class="pkg-title-text">{{ $item->name }}</h3>
@@ -462,69 +467,64 @@
                                         Rp {{ $formattedPrice }}<small>{{ __('/orang') }}</small>
                                     </div>
                                 </div>
-                                <span class="pkg-price-note">{{ __('Bisa 1 orang • Diskon anak <6 thn') }}</span>
+                                @if(!empty($item->price_note))
+                                    <span class="pkg-price-note">{{ $item->price_note }}</span>
+                                @endif
                             </div>
                         </div>
 
-                        {{-- Deskripsi Langsung --}}
-                        <p class="pkg-desc-inline">
-                            {{ !empty($item->description) ? $item->description : __('Nikmati pengalaman wisata bahari terbaik di perairan jernih Kota Bontang bersama pemandu lokal berlisensi, aman untuk pemula, keluarga, maupun rombongan.') }}
-                        </p>
+                        {{-- Deskripsi Langsung (DB) --}}
+                        @if(!empty($item->description))
+                            <p class="pkg-desc-inline">{{ $item->description }}</p>
+                        @endif
 
-                        {{-- Fasilitas Termasuk (Langsung Tampil) --}}
-                        <div class="pkg-inline-block include">
-                            <h4 class="pkg-block-heading">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>{{ __('Fasilitas Termasuk') }}</span>
-                            </h4>
-                            <ul class="pkg-checklist">
-                                <li>
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    <span>{{ __('Sewa kapal wisata PP & bahan bakar') }}</span>
-                                </li>
-                                <li>
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    <span>{{ __('Pelampung (life jacket) SNI dewasa & anak') }}</span>
-                                </li>
-                                <li>
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    <span>{{ __('Peralatan snorkeling (masker & snorkel)') }}</span>
-                                </li>
-                                <li>
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    <span>{{ __('Pemandu wisata & nahkoda berlisensi resmi') }}</span>
-                                </li>
-                                <li>
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    <span>{{ __('Kotak P3K laut & standar keamanan BPBD') }}</span>
-                                </li>
-                                <li>
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    <span>{{ __('Dokumentasi foto selama perjalanan') }}</span>
-                                </li>
-                            </ul>
-                        </div>
+                        {{-- Fasilitas Termasuk (DB) --}}
+                        @if(!empty($item->includes_list))
+                            <div class="pkg-inline-block include">
+                                <h4 class="pkg-block-heading">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>{{ __('Fasilitas Termasuk') }}</span>
+                                </h4>
+                                <ul class="pkg-checklist">
+                                    @foreach($item->includes_list as $inc)
+                                        <li>
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                            <span>{{ $inc }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
 
-                        {{-- Itinerary Ringkas (Langsung Tampil) --}}
-                        <div class="pkg-inline-block">
-                            <h4 class="pkg-block-heading">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                                <span>{{ __('Alur Perjalanan') }}</span>
-                            </h4>
-                            <ul class="pkg-itinerary-list">
-                                <li><span class="pkg-itin-time">08.00–08.30</span><span>{{ __('Kumpul di Dermaga Tanjung Laut & briefing keselamatan') }}</span></li>
-                                <li><span class="pkg-itin-time">08.30–09.30</span><span>{{ __('Berlayar menuju destinasi wisata bahari') }}</span></li>
-                                <li><span class="pkg-itin-time">09.30–12.00</span><span>{{ __('Snorkeling, eksplorasi pulau & sesi foto underwater') }}</span></li>
-                                <li><span class="pkg-itin-time">12.00–13.30</span><span>{{ __('Istirahat, makan siang & santai di pantai') }}</span></li>
-                                <li><span class="pkg-itin-time">13.30–15.00</span><span>{{ __('Kembali ke Dermaga Tanjung Laut') }}</span></li>
-                            </ul>
-                        </div>
+                        {{-- Itinerary Ringkas (DB) --}}
+                        @if(!empty($item->itinerary_list))
+                            <div class="pkg-inline-block">
+                                <h4 class="pkg-block-heading">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                    <span>{{ __('Alur Perjalanan') }}</span>
+                                </h4>
+                                <ul class="pkg-itinerary-list">
+                                    @foreach($item->itinerary_list as $step)
+                                        <li>
+                                            <span class="pkg-itin-time">{{ $step['time'] }}</span>
+                                            <span>{{ $step['desc'] }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
 
-                        {{-- Tidak Termasuk & Ketentuan --}}
-                        <p class="pkg-exclude-note">
-                            <strong>{{ __('Belum termasuk:') }}</strong> {{ __('belanja pribadi, transportasi luar kota ke pelabuhan Bontang, & tips sukarela crew.') }}<br>
-                            <strong>{{ __('Ketentuan:') }}</strong> {{ __('DP fleksibel via WhatsApp • Aman bagi yang tidak bisa berenang • Reschedule fleksibel bila cuaca buruk.') }}
-                        </p>
+                        {{-- Tidak Termasuk & Ketentuan (DB) --}}
+                        @if(!empty($item->excludes) || !empty($item->terms))
+                            <p class="pkg-exclude-note">
+                                @if(!empty($item->excludes))
+                                    <strong>{{ __('Belum termasuk:') }}</strong> {{ $item->excludes }}@if(!empty($item->terms))<br>@endif
+                                @endif
+                                @if(!empty($item->terms))
+                                    <strong>{{ __('Ketentuan:') }}</strong> {{ $item->terms }}
+                                @endif
+                            </p>
+                        @endif
 
                         {{-- Single Primary Button: Booking Only --}}
                         <div class="pkg-booking-footer">

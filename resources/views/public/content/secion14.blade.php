@@ -1,13 +1,15 @@
 @php
     $heroSetting = \App\Models\HeroSetting::first();
+    $site = \App\Models\SiteSetting::current();
     $rawWa = $heroSetting->wa_link ?? '6281252118668';
     $waClean = preg_replace('/[^0-9]/', '', $rawWa);
     $waNumber = !empty($waClean) ? $waClean : '6281252118668';
-    $waArmadaMsg = urlencode('Halo Healing In Bontang, saya ingin booking / charter kapal KM Healing Bontang. Mohon info harga sewa dan ketersediaan jadwal. Terima kasih.');
+    $fleets = \App\Models\Fleet::active()->get();
 @endphp
 
+@if($fleets->isNotEmpty())
 <style>
-    /* --- Armada Utama: All Specs, Facilities & Safety Directly Inline (Zero Modal/Tabs) --- */
+    /* --- Armada Utama: 100% Dynamic from DB (fleets table) --- */
     .armada-section-modern {
         padding: 52px 8%;
         background-color: #f8fbff;
@@ -18,7 +20,6 @@
         margin: 0 auto;
     }
 
-    /* Section Header */
     .armada-head-wrap {
         text-align: center;
         margin-bottom: 26px;
@@ -44,10 +45,6 @@
         letter-spacing: -0.4px;
     }
 
-    .armada-main-title span {
-        color: #0284c7;
-    }
-
     .armada-sub-title {
         color: #64748b;
         font-size: 0.9rem;
@@ -56,7 +53,12 @@
         line-height: 1.45;
     }
 
-    /* Primary Boat Card */
+    .fleet-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
     .primary-boat-card {
         background: #ffffff;
         border-radius: 18px;
@@ -72,7 +74,6 @@
         border-bottom: 1px solid #f1f5f9;
     }
 
-    /* Boat Image Frame with Floating Badge */
     .boat-img-wrapper {
         position: relative;
         width: 100%;
@@ -110,7 +111,6 @@
         flex-shrink: 0;
     }
 
-    /* Summary Side */
     .boat-summary-body {
         padding: 22px 24px;
         display: flex;
@@ -133,7 +133,6 @@
         margin: 0 0 14px 0;
     }
 
-    /* Capacity & Type Row */
     .boat-specs-row {
         display: flex;
         flex-wrap: wrap;
@@ -176,7 +175,6 @@
         color: #047857;
     }
 
-    /* Inline 3-Column Details (Info, Fasilitas, Keselamatan) */
     .boat-inline-details {
         padding: 20px 24px 24px;
     }
@@ -241,7 +239,6 @@
         color: #16a34a;
     }
 
-    /* Single Booking CTA */
     .boat-cta-wrap {
         text-align: center;
     }
@@ -273,11 +270,9 @@
         .boat-top-grid {
             grid-template-columns: 1fr;
         }
-
         .boat-img-wrapper {
             min-height: 200px;
         }
-
         .boat-details-grid {
             grid-template-columns: 1fr;
             gap: 10px;
@@ -288,15 +283,12 @@
         .armada-section-modern {
             padding: 36px 16px;
         }
-
         .boat-summary-body {
             padding: 16px;
         }
-
         .boat-inline-details {
             padding: 14px 16px 18px;
         }
-
         .btn-armada-booking {
             max-width: 100%;
         }
@@ -305,142 +297,132 @@
 
 <section class="armada-section-modern" id="unit-kapal">
     <div class="container-armada">
-        {{-- Section Header --}}
         <div class="armada-head-wrap">
-            <span class="armada-badge-top">{{ __('Armada Utama') }}</span>
-            <h2 class="armada-main-title">{{ __('Kapal Wisata Andalan') }} <span>{{ __('Healing in Bontang') }}</span></h2>
-            <p class="armada-sub-title">{{ __('Spesifikasi lengkap, fasilitas kapal, dan standar keselamatan langsung tampil tanpa perlu klik modal.') }}</p>
+            <span class="armada-badge-top">{{ $site->armada_eyebrow ?? __('Armada Utama') }}</span>
+            <h2 class="armada-main-title">{{ $site->armada_title ?? __('Kapal Wisata Andalan Healing in Bontang') }}</h2>
+            <p class="armada-sub-title">{{ $site->armada_subtitle ?? __('Spesifikasi lengkap, fasilitas kapal, dan standar keselamatan langsung tampil tanpa perlu klik modal.') }}</p>
         </div>
 
-        {{-- Single All-In-One Card --}}
-        <div class="primary-boat-card">
-            <div class="boat-top-grid">
-                {{-- Image & Badge --}}
-                <div class="boat-img-wrapper">
-                    <img src="{{ asset('images/kapal.jpg') }}" alt="KM Healing Bontang" width="520" height="290" loading="lazy">
-                    <div class="boat-type-badge">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="5" r="3"></circle><line x1="12" y1="22" x2="12" y2="8"></line><path d="M5 12H2a10 10 0 0 0 20 0h-3"></path></svg>
-                        <span>{{ __('Kapal Wisata Hiburan') }}</span>
+        <div class="fleet-stack">
+            @foreach($fleets as $fleet)
+                @php
+                    $fleetImg = $fleet->image ? asset('storage/' . $fleet->image) : asset('images/kapal.jpg');
+                    $waArmadaMsg = urlencode("Halo Healing In Bontang, saya ingin booking / charter kapal {$fleet->name}. Mohon info harga sewa dan ketersediaan jadwal. Terima kasih.");
+                @endphp
+                <div class="primary-boat-card">
+                    <div class="boat-top-grid">
+                        <div class="boat-img-wrapper">
+                            <img src="{{ $fleetImg }}" alt="{{ $fleet->name }}" width="520" height="290" loading="lazy">
+                            @if(!empty($fleet->badge))
+                                <div class="boat-type-badge">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="5" r="3"></circle><line x1="12" y1="22" x2="12" y2="8"></line><path d="M5 12H2a10 10 0 0 0 20 0h-3"></path></svg>
+                                    <span>{{ $fleet->badge }}</span>
+                                </div>
+                            @endif
+                        </div>
+
+                        <div class="boat-summary-body">
+                            <h3 class="boat-card-name">{{ $fleet->name }}</h3>
+                            @if(!empty($fleet->description))
+                                <p class="boat-desc-direct">{{ $fleet->description }}</p>
+                            @endif
+
+                            <div class="boat-specs-row">
+                                @if(!empty($fleet->capacity))
+                                    <div class="spec-item-inline">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                                        <span>{{ $fleet->capacity }}</span>
+                                    </div>
+                                @endif
+                                @if(!empty($fleet->summary))
+                                    <div class="spec-item-inline">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 21h20M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.26.59 4.39 1.62 6.22"></path><path d="M12 10V2"></path></svg>
+                                        <span>{{ $fleet->summary }}</span>
+                                    </div>
+                                @endif
+                            </div>
+
+                            @if(!empty($fleet->charter_price_text) || !empty($fleet->charter_note))
+                                <div class="boat-charter-price">
+                                    @if(!empty($fleet->charter_price_text))
+                                        {{ __('Charter Private Kapal:') }} <strong>{{ $fleet->charter_price_text }}</strong>
+                                    @endif
+                                    @if(!empty($fleet->charter_note))
+                                        <br><span>{{ $fleet->charter_note }}</span>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="boat-inline-details">
+                        @if(!empty($fleet->specs_list) || !empty($fleet->facilities_list) || !empty($fleet->safety_list))
+                            <div class="boat-details-grid">
+                                @if(!empty($fleet->specs_list))
+                                    <div class="boat-detail-box">
+                                        <h4 class="boat-detail-title">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                            <span>{{ __('Spesifikasi Kapal') }}</span>
+                                        </h4>
+                                        <div class="boat-check-list">
+                                            @foreach($fleet->specs_list as $spec)
+                                                <div class="armada-check-item">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                                    <span>{{ $spec }}</span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if(!empty($fleet->facilities_list))
+                                    <div class="boat-detail-box">
+                                        <h4 class="boat-detail-title">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                                            <span>{{ __('Fasilitas Kapal') }}</span>
+                                        </h4>
+                                        <div class="boat-check-list">
+                                            @foreach($fleet->facilities_list as $fac)
+                                                <div class="armada-check-item">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                                    <span>{{ $fac }}</span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if(!empty($fleet->safety_list))
+                                    <div class="boat-detail-box safety">
+                                        <h4 class="boat-detail-title">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                                            <span>{{ __('Standar Keselamatan') }}</span>
+                                        </h4>
+                                        <div class="boat-check-list">
+                                            @foreach($fleet->safety_list as $safe)
+                                                <div class="armada-check-item">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                                    <span>{{ $safe }}</span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
+
+                        <div class="boat-cta-wrap">
+                            <a href="https://wa.me/{{ $waNumber }}?text={{ $waArmadaMsg }}" target="_blank" rel="noopener noreferrer" class="btn-armada-booking">
+                                <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.246 2.248 3.484 5.232 3.484 8.412-.003 6.557-5.338 11.892-11.893 11.892-1.997-.001-3.951-.5-5.688-1.448l-6.309 1.656zm6.29-4.171c1.567.93 3.107 1.403 4.803 1.405 5.311 0 9.634-4.323 9.637-9.635.001-2.574-1.003-4.993-2.827-6.816-1.824-1.824-4.242-2.827-6.814-2.828-5.313 0-9.637 4.324-9.639 9.636-.001 1.77.475 3.493 1.378 5.027l-.992 3.621 3.714-.974zm11.235-7.147c-.302-.151-1.787-.882-2.063-.982-.277-.1-.478-.151-.68.151-.202.302-.782.982-.958 1.183-.176.201-.352.226-.654.076-.302-.151-1.274-.469-2.426-1.496-.897-.8-1.502-1.788-1.678-2.089-.176-.302-.019-.465.132-.615.136-.135.302-.352.453-.529.151-.176.201-.302.302-.503.101-.201.05-.377-.026-.528-.075-.151-.68-1.634-.932-2.237-.245-.588-.495-.508-.68-.517-.175-.008-.377-.01-.578-.01-.201 0-.528.075-.805.377-.277.301-1.057 1.031-1.057 2.515 0 1.485 1.082 2.918 1.232 3.119.151.201 2.13 3.253 5.16 4.561.721.311 1.282.497 1.719.637.724.232 1.384.2 1.905.122.58-.087 1.787-.73 2.039-1.433.252-.704.252-1.308.176-1.433-.075-.126-.277-.201-.579-.352z"/>
+                                </svg>
+                                <span>{{ __('Booking / Charter') }} {{ $fleet->name }}</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
-
-                {{-- Direct Summary --}}
-                <div class="boat-summary-body">
-                    <h3 class="boat-card-name">KM Healing Bontang</h3>
-                    <p class="boat-desc-direct">
-                        {{ __('Kapal wisata modern khusus untuk penyeberangan ke Pulau Beras Basah, Pulau Segajah, Kampung Malahing, serta trip snorkeling. Dilengkapi area duduk santai dan sundeck atas yang lapang untuk foto.') }}
-                    </p>
-
-                    <div class="boat-specs-row">
-                        <div class="spec-item-inline">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
-                            <span>{{ __('Kapasitas: 30 Orang') }}</span>
-                        </div>
-                        <div class="spec-item-inline">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 21h20M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.26.59 4.39 1.62 6.22"></path><path d="M12 10V2"></path></svg>
-                            <span>{{ __('Panjang 16 Meter • Mesin Ganda') }}</span>
-                        </div>
-                    </div>
-
-                    <div class="boat-charter-price">
-                        {{ __('Charter Private Kapal seharian:') }} <strong>{{ __('Mulai Rp 1.500.000 / trip') }}</strong><br>
-                        <span>{{ __('Atau gabung trip reguler tanpa minimal peserta (mulai 1 orang).') }}</span>
-                    </div>
-                </div>
-            </div>
-
-            {{-- All 3 Info Groups Inline --}}
-            <div class="boat-inline-details">
-                <div class="boat-details-grid">
-                    {{-- Spesifikasi & Info --}}
-                    <div class="boat-detail-box">
-                        <h4 class="boat-detail-title">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                            <span>{{ __('Spesifikasi Kapal') }}</span>
-                        </h4>
-                        <div class="boat-check-list">
-                            <div class="armada-check-item">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>{{ __('Mesin ganda terawat, perjalanan stabil') }}</span>
-                            </div>
-                            <div class="armada-check-item">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>{{ __('Panjang 16 meter, kapasitas resmi 30 orang') }}</span>
-                            </div>
-                            <div class="armada-check-item">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>{{ __('Toilet bersih di kapal & ruang berteduh teduh') }}</span>
-                            </div>
-                            <div class="armada-check-item">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>{{ __('Dek atas (sundeck) lapang untuk bersantai & foto') }}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Fasilitas --}}
-                    <div class="boat-detail-box">
-                        <h4 class="boat-detail-title">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
-                            <span>{{ __('Fasilitas Kapal') }}</span>
-                        </h4>
-                        <div class="boat-check-list">
-                            <div class="armada-check-item">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>{{ __('Tempat duduk busa nyaman untuk 30 penumpang') }}</span>
-                            </div>
-                            <div class="armada-check-item">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>{{ __('Audio bluetooth & sound system karaoke/musik') }}</span>
-                            </div>
-                            <div class="armada-check-item">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>{{ __('Colokan charger HP selama perjalanan') }}</span>
-                            </div>
-                            <div class="armada-check-item">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>{{ __('Meja makan kecil untuk konsumsi di atas kapal') }}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Keselamatan --}}
-                    <div class="boat-detail-box safety">
-                        <h4 class="boat-detail-title">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                            <span>{{ __('Standar Keselamatan') }}</span>
-                        </h4>
-                        <div class="boat-check-list">
-                            <div class="armada-check-item">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>{{ __('Life jacket SNI 35 buah (dewasa & anak)') }}</span>
-                            </div>
-                            <div class="armada-check-item">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>{{ __('Ring buoy (ban pelampung darurat) 4 unit') }}</span>
-                            </div>
-                            <div class="armada-check-item">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>{{ __('Kotak P3K lengkap & obat darurat mabuk laut') }}</span>
-                            </div>
-                            <div class="armada-check-item">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>{{ __('Nahkoda & ABK berlisensi kecakapan laut resmi') }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Single Booking Button --}}
-                <div class="boat-cta-wrap">
-                    <a href="https://wa.me/{{ $waNumber }}?text={{ $waArmadaMsg }}" target="_blank" rel="noopener noreferrer" class="btn-armada-booking">
-                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.246 2.248 3.484 5.232 3.484 8.412-.003 6.557-5.338 11.892-11.893 11.892-1.997-.001-3.951-.5-5.688-1.448l-6.309 1.656zm6.29-4.171c1.567.93 3.107 1.403 4.803 1.405 5.311 0 9.634-4.323 9.637-9.635.001-2.574-1.003-4.993-2.827-6.816-1.824-1.824-4.242-2.827-6.814-2.828-5.313 0-9.637 4.324-9.639 9.636-.001 1.77.475 3.493 1.378 5.027l-.992 3.621 3.714-.974zm11.235-7.147c-.302-.151-1.787-.882-2.063-.982-.277-.1-.478-.151-.68.151-.202.302-.782.982-.958 1.183-.176.201-.352.226-.654.076-.302-.151-1.274-.469-2.426-1.496-.897-.8-1.502-1.788-1.678-2.089-.176-.302-.019-.465.132-.615.136-.135.302-.352.453-.529.151-.176.201-.302.302-.503.101-.201.05-.377-.026-.528-.075-.151-.68-1.634-.932-2.237-.245-.588-.495-.508-.68-.517-.175-.008-.377-.01-.578-.01-.201 0-.528.075-.805.377-.277.301-1.057 1.031-1.057 2.515 0 1.485 1.082 2.918 1.232 3.119.151.201 2.13 3.253 5.16 4.561.721.311 1.282.497 1.719.637.724.232 1.384.2 1.905.122.58-.087 1.787-.73 2.039-1.433.252-.704.252-1.308.176-1.433-.075-.126-.277-.201-.579-.352z"/>
-                        </svg>
-                        <span>{{ __('Booking / Charter Kapal via WhatsApp') }}</span>
-                    </a>
-                </div>
-            </div>
+            @endforeach
         </div>
     </div>
 </section>
+@endif

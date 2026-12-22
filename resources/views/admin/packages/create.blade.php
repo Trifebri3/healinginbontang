@@ -602,10 +602,55 @@
                         </div>
 
                         <div class="row">
-                            <div class="col-md-12 mb-4">
+                            <div class="col-md-6 mb-4">
                                 <label class="custom-label">Promo Badge (Opsional)</label>
-                                <input type="text" name="promo_badge" class="custom-input" value="{{ old('promo_badge') }}" placeholder="Contoh: Hemat 20% / Terpopuler">
+                                <input type="text" name="promo_badge" class="custom-input" value="{{ old('promo_badge') }}" placeholder="Contoh: Best Seller / Hemat 20%">
                             </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="custom-label">Rating (1–5)</label>
+                                <input type="number" name="rating" min="1" max="5" class="custom-input" value="{{ old('rating', 5) }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="custom-label">Titik Kumpul (Meeting Point)</label>
+                                <input type="text" name="meeting_point" class="custom-input" value="{{ old('meeting_point', 'Dermaga Tanjung Laut') }}">
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="custom-label">Label Peserta</label>
+                                <input type="text" name="participant_note" class="custom-input" value="{{ old('participant_note', 'Tanpa Minimal Peserta') }}">
+                            </div>
+                        </div>
+
+                        <div class="form-floating-group mb-4">
+                            <label class="custom-label">Catatan Singkat Harga</label>
+                            <input type="text" name="price_note" class="custom-input" value="{{ old('price_note', 'Bisa 1 orang • Diskon anak <6 thn') }}">
+                        </div>
+
+                        <div class="form-floating-group mb-4">
+                            <label class="custom-label">Deskripsi Paket</label>
+                            <textarea name="description" rows="3" class="custom-input" placeholder="Jelaskan keunggulan paket secara singkat...">{{ old('description') }}</textarea>
+                        </div>
+
+                        <div class="form-floating-group mb-4">
+                            <label class="custom-label">Fasilitas Termasuk <small style="color:#64748b;font-weight:400;">(1 item per baris)</small></label>
+                            <textarea name="includes" rows="5" class="custom-input" placeholder="Sewa kapal wisata PP & bahan bakar&#10;Pelampung SNI dewasa & anak">{{ old('includes') }}</textarea>
+                        </div>
+
+                        <div class="form-floating-group mb-4">
+                            <label class="custom-label">Alur Perjalanan / Itinerary <small style="color:#64748b;font-weight:400;">(format per baris: 08.00–08.30 | Keterangan)</small></label>
+                            <textarea name="itinerary" rows="5" class="custom-input" placeholder="08.00–08.30 | Kumpul di Dermaga Tanjung Laut">{{ old('itinerary') }}</textarea>
+                        </div>
+
+                        <div class="form-floating-group mb-4">
+                            <label class="custom-label">Belum Termasuk</label>
+                            <textarea name="excludes" rows="2" class="custom-input" placeholder="belanja pribadi, transportasi luar kota, & tips crew.">{{ old('excludes') }}</textarea>
+                        </div>
+
+                        <div class="form-floating-group mb-4">
+                            <label class="custom-label">Ketentuan Tambahan</label>
+                            <textarea name="terms" rows="2" class="custom-input" placeholder="DP fleksibel via WhatsApp • Aman bagi pemula • Reschedule fleksibel bila cuaca buruk.">{{ old('terms') }}</textarea>
                         </div>
 
                         <div class="row">
