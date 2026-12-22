@@ -17,9 +17,14 @@ class SecurityHeaders
     {
         $response = $next($request);
 
+        // Remove server fingerprint header
+        $response->headers->remove('X-Powered-By');
+
         // Anti-Clickjacking & MIME-Sniffing Prevention
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set('X-Permitted-Cross-Domain-Policies', 'none');
+        $response->headers->set('X-XSS-Protection', '0');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
         // Isolation & Origin Controls

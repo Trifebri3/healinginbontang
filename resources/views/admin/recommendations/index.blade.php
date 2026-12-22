@@ -123,9 +123,12 @@
                             <div style="font-weight: 700; color: #047857;">{{ number_format($item->booking_clicks ?? 0) }} klik WA</div>
                         </td>
                         <td style="padding: 14px 18px; text-align: center;">
-                            <a href="{{ route('admin.recommendations.toggle', $item->id) }}" style="display: inline-block; padding: 4px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; text-decoration: none; {{ $item->is_active ? 'background: #dcfce7; color: #15803d;' : 'background: #fee2e2; color: #b91c1c;' }}" title="Klik untuk ubah status">
-                                {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
-                            </a>
+                            <form action="{{ route('admin.recommendations.toggle', $item->id) }}" method="POST" style="display: inline;">
+                                @csrf
+                                <button type="submit" style="display: inline-block; padding: 4px 10px; border: none; border-radius: 50px; font-size: 0.75rem; font-weight: 700; cursor: pointer; {{ $item->is_active ? 'background: #dcfce7; color: #15803d;' : 'background: #fee2e2; color: #b91c1c;' }}" title="Klik untuk ubah status">
+                                    {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
+                                </button>
+                            </form>
                         </td>
                         <td style="padding: 14px 18px; text-align: center;">
                             <div style="display: inline-flex; gap: 6px;">

@@ -1,5 +1,5 @@
 @php
-    $isSetupOpen = request()->routeIs('admin.hero.*', 'admin.site-settings.*', 'admin.about.*', 'admin.features.*', 'admin.ads.*', 'admin.promos.*');
+    $isSetupOpen = request()->routeIs('admin.hero.*', 'admin.site-settings.*', 'admin.about.*', 'admin.features.*', 'admin.ads.*', 'admin.promos.*', 'admin.account.*');
     $isKontenOpen = request()->routeIs('admin.packages.*', 'admin.destinations.*', 'admin.fleets.*', 'admin.galleries.*', 'admin.recommendations.*', 'admin.clients.*') || request()->is('admin/testimonials*');
 @endphp
 
@@ -31,6 +31,7 @@
                     <li><a href="{{ route('admin.about.index') }}" class="{{ request()->routeIs('admin.about.*') ? 'active' : '' }}">Tentang &amp; Cerita</a></li>
                     <li><a href="{{ route('admin.promos.index') }}" class="{{ request()->routeIs('admin.promos.*') ? 'active' : '' }}">Promosi</a></li>
                     <li><a href="{{ route('admin.ads.index') }}" class="{{ request()->routeIs('admin.ads.*') ? 'active' : '' }}">Banner Iklan</a></li>
+                    <li><a href="{{ route('admin.account.index') }}" class="{{ request()->routeIs('admin.account.*') ? 'active' : '' }}">Akun &amp; Password</a></li>
                 </ul>
             </li>
 

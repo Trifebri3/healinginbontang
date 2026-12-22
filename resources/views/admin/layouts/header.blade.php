@@ -17,12 +17,12 @@
             <span class="hide-xs">Lihat Website</span>
         </a>
 
-        <div style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 50px; background: #f8fafc; border: 1px solid #e2e8f0;">
+        <a href="{{ route('admin.account.index') }}" title="Pengaturan Akun & Password" style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 50px; background: #f8fafc; border: 1px solid #e2e8f0; text-decoration: none;">
             <div style="width: 28px; height: 28px; background: #0284c7; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 0.8rem;">
                 {{ $adminInitial }}
             </div>
             <span class="hide-xs" style="font-size: 0.82rem; font-weight: 600; color: #334155;">{{ $adminName }}</span>
-        </div>
+        </a>
 
         <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
             @csrf

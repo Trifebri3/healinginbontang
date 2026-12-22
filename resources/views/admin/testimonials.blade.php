@@ -32,17 +32,15 @@
                             <td class="text-center">
                                 <div class="btn-group">
                                     @if(!$testi->is_active)
-                                        <a href="{{ url('/admin/testimonial/approve/'.$testi->id.'/1') }}" 
-                                           class="btn btn-sm btn-outline-primary"
-                                           onclick="return confirm('Yakin ingin mengaktifkan testimoni ini?')">
-                                           Approve
-                                        </a>
+                                        <form action="{{ route('admin.testimonials.approve', ['id' => $testi->id, 'status' => 1]) }}" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin mengaktifkan testimoni ini?')">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Approve</button>
+                                        </form>
                                     @else
-                                        <a href="{{ url('/admin/testimonial/approve/'.$testi->id.'/0') }}" 
-                                           class="btn btn-sm btn-outline-danger"
-                                           onclick="return confirm('Yakin ingin menonaktifkan testimoni ini?')">
-                                           Tolak
-                                        </a>
+                                        <form action="{{ route('admin.testimonials.approve', ['id' => $testi->id, 'status' => 0]) }}" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin menonaktifkan testimoni ini?')">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Tolak</button>
+                                        </form>
                                     @endif
                                 </div>
                             </td>
