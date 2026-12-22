@@ -74,8 +74,8 @@
                     <input type="text" name="hero_no_min_label" value="{{ old('hero_no_min_label', $setting->hero_no_min_label) }}" style="width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;">
                 </div>
                 <div>
-                    <label style="display:block;font-size:0.82rem;font-weight:700;color:#334155;margin-bottom:5px;">Daftar Trust Pills <small style="color:#64748b;font-weight:400;">(1 pill per baris)</small></label>
-                    <textarea name="hero_trust_pills" data-plain="true" rows="3" style="width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;">{{ old('hero_trust_pills', $setting->hero_trust_pills) }}</textarea>
+                    <label style="display:block;font-size:0.82rem;font-weight:700;color:#334155;margin-bottom:5px;">Daftar Trust Pills <small style="color:#64748b;font-weight:400;">(1 pill per baris / bullet list)</small></label>
+                    <textarea name="hero_trust_pills" rows="3" style="width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;">{{ old('hero_trust_pills', $setting->hero_trust_pills) }}</textarea>
                 </div>
             </div>
         </div>

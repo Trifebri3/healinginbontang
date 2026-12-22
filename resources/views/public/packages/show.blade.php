@@ -91,11 +91,11 @@
                             @endif
                             @if(!empty($package->excludes))
                                 <p style="font-weight:700;color:#475569;margin-bottom:8px;">{{ __('Tidak Termasuk:') }}</p>
-                                <p style="color:#64748b;font-size:14px;line-height:1.7;">{{ $package->excludes }}</p>
+                                <div style="color:#64748b;font-size:14px;line-height:1.7;margin-bottom:12px;">{!! \App\Support\RichText::render($package->excludes) !!}</div>
                             @endif
                             @if(!empty($package->terms))
                                 <p style="font-weight:700;color:#475569;margin-bottom:8px;">{{ __('Ketentuan:') }}</p>
-                                <p style="color:#64748b;font-size:14px;line-height:1.7;margin-bottom:0;">{{ $package->terms }}</p>
+                                <div style="color:#64748b;font-size:14px;line-height:1.7;margin-bottom:0;">{!! \App\Support\RichText::render($package->terms) !!}</div>
                             @endif
                         </div>
                     </div>

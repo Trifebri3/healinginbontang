@@ -28,9 +28,6 @@ class SiteSetting extends Model
 
     public function getHeroTrustPillsListAttribute(): array
     {
-        if (empty($this->hero_trust_pills)) {
-            return [];
-        }
-        return array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $this->hero_trust_pills))));
+        return \App\Support\RichText::lines($this->hero_trust_pills);
     }
 }

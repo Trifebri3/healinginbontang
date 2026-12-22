@@ -133,9 +133,9 @@
 
         <div class="cta-content-inner">
             <h2 class="cta-headline-main">{{ $site->cta_title ?? __('Jangan Ragu untuk Hubungi Kami di WhatsApp Ya!') }}</h2>
-            <p class="cta-subtext-main">
-                {{ $site->cta_subtitle ?? __('Kami siap membantu memberikan informasi dan menemani perjalanan wisata Anda di Kota Bontang. Tim kami siap merencanakan liburan terbaik Anda.') }}
-            </p>
+            <div class="cta-subtext-main">
+                {!! \App\Support\RichText::render($site->cta_subtitle ?? __('Kami siap membantu memberikan informasi dan menemani perjalanan wisata Anda di Kota Bontang. Tim kami siap merencanakan liburan terbaik Anda.')) !!}
+            </div>
 
             <a href="https://wa.me/{{ $waContact }}?text={{ urlencode(__('Halo Healing In Bontang, saya ingin konsultasi paket wisata')) }}" class="btn-wa-compact" target="_blank" rel="noopener">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">

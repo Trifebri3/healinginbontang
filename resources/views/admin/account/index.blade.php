@@ -7,7 +7,7 @@
         <p style="color: #64748b; font-size: 0.9rem; margin: 4px 0 0;">Ubah nama, email login, ganti password admin, dan pantau status keamanan website.</p>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px;">
         {{-- Card 1: Edit Nama & Email --}}
         <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);">
             <h3 style="margin: 0 0 6px; font-size: 1.05rem; font-weight: 800; color: #0f172a;">Profil &amp; Email Login</h3>
@@ -80,7 +80,7 @@
             <span style="padding:4px 10px;border-radius:99px;background:#f0f9ff;color:#0369a1;font-size:0.78rem;font-weight:700;">Total Akun Admin: {{ $totalAdmins }}</span>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px;">
             @foreach($securityChecks as $chk)
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:{{ $chk['ok'] ? '#f0fdf4' : '#fef2f2' }};border:1px solid {{ $chk['ok'] ? '#bbf7d0' : '#fecaca' }};font-size:0.82rem;font-weight:700;color:{{ $chk['ok'] ? '#166534' : '#991b1b' }};">
                     <span>{{ $chk['label'] }}</span>

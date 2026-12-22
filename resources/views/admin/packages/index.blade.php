@@ -53,29 +53,29 @@
                 <tbody>
                     @forelse($packages as $package)
                     <tr>
-                        <td style="min-width: 260px;">
-                            <div class="d-flex align-items-center">
+                        <td data-label="Paket" class="pkg-main-cell">
+                            <div class="d-flex align-items-center pkg-flex-cell">
                                 <div class="img-wrapper mr-3">
                                     <img src="{{ asset('storage/' . $package->image) }}" alt="{{ $package->name }}">
                                 </div>
-                                <div>
+                                <div style="min-width:0;">
                                     <div class="package-name">
                                         {{ $package->name }}
                                         @if($package->is_pinned)
                                             <span class="pinned-badge">Pin</span>
                                         @endif
                                         @if($topPkgId === $package->id)
-                                            <span style="padding:2px 8px;border-radius:99px;background:#fef3c7;color:#b45309;font-size:0.62rem;font-weight:800;">FAVORIT</span>
+                                            <span style="padding:2px 8px;border-radius:99px;background:#fef3c7;color:#b45309;font-size:0.62rem;font-weight:800;white-space:nowrap;">FAVORIT</span>
                                         @endif
                                     </div>
                                     <small class="text-muted">Slug: {{ $package->slug }}</small>
                                 </div>
                             </div>
                         </td>
-                        <td>
+                        <td data-label="Durasi" style="white-space: nowrap;">
                             <span class="badge-duration">{{ $package->duration }}</span>
                         </td>
-                        <td>
+                        <td data-label="Harga" style="white-space: nowrap;">
                             <div class="price-info">
                                 @if($package->old_price)
                                 <span class="old-price">Rp {{ number_format($package->old_price, 0, ',', '.') }}</span>
@@ -83,18 +83,18 @@
                                 <div class="current-price">Rp {{ number_format($package->current_price, 0, ',', '.') }}</div>
                             </div>
                         </td>
-                        <td style="white-space: nowrap;">
+                        <td data-label="Statistik" style="white-space: nowrap;">
                             <div style="font-size:0.78rem;font-weight:800;color:#0369a1;">{{ number_format($package->views ?? 0) }} views</div>
                             <div style="font-size:0.74rem;font-weight:700;color:#047857;">{{ number_format($package->booking_clicks ?? 0) }} klik WA</div>
                         </td>
-                        <td>
+                        <td data-label="Status" style="white-space: nowrap;">
                             @if($package->promo_badge)
                                 <span class="promo-badge-text">{{ $package->promo_badge }}</span>
                             @else
                                 <span class="text-muted">—</span>
                             @endif
                         </td>
-                        <td>
+                        <td data-label="Prioritas" style="white-space: nowrap;">
                             <div class="priority-info">
                                 @if($package->is_pinned)
                                     <span class="priority-pinned">Pin Paling Atas</span>
@@ -102,7 +102,7 @@
                                 <span class="sort-order-badge">Urutan: {{ $package->sort_order ?? 0 }}</span>
                             </div>
                         </td>
-                        <td>
+                        <td data-label="Aksi" style="white-space: nowrap;">
                             <div class="d-flex justify-content-center gap-2">
                                 <a href="{{ route('admin.packages.edit', $package->id) }}" class="btn-action edit" title="Edit Data">
                                     ✏️
@@ -119,7 +119,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="text-center py-5">
+                        <td colspan="7" class="text-center py-5">
                             <div class="empty-state">
                                 <p style="font-size: 3rem;">🏝️</p>
                                 <p class="text-muted">Belum ada paket wisata yang dibuat.</p>
@@ -169,9 +169,9 @@
        MAIN CONTAINER
     ============================================ */
     .admin-about-wrapper {
-        padding: 28px 32px;
-        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-        min-height: calc(100vh - 70px);
+        padding: 0;
+        background: transparent;
+        min-height: 0;
     }
 
     /* ============================================
@@ -340,10 +340,15 @@
     }
 
     .custom-table tbody tr:hover {
-        background: linear-gradient(90deg, var(--light) 0%, var(--white) 100%);
-        transform: scale(1.01);
-        box-shadow: var(--shadow-sm);
+        background: var(--light);
     }
+    .pkg-main-cell { min-width: 240px; }
+    .img-wrapper { flex-shrink: 0; }
+    .badge-duration,
+    .current-price,
+    .promo-badge-text,
+    .priority-pinned,
+    .sort-order-badge { white-space: nowrap; }
 
     /* ============================================
        IMAGE WRAPPER
@@ -705,8 +710,12 @@
             font-size: 0.7rem;
             text-transform: uppercase;
             color: var(--gray);
-            min-width: 100px;
+            min-width: 96px;
+            flex-shrink: 0;
         }
+        .pkg-main-cell { min-width: 0 !important; display: block !important; }
+        .pkg-main-cell::before { display: none; }
+        .pkg-flex-cell { width: 100%; }
 
         .d-flex.align-items-center {
             flex-direction: column;

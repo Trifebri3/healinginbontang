@@ -37,10 +37,7 @@ class Fleet extends Model
 
     private function splitLines(?string $text): array
     {
-        if (empty($text)) {
-            return [];
-        }
-        return array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $text))));
+        return \App\Support\RichText::lines($text);
     }
 
     public function getSpecsListAttribute(): array

@@ -41,4 +41,30 @@ class RichText
         $text = trim(html_entity_decode(strip_tags((string) $content), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         return $limit > 0 ? \Illuminate\Support\Str::limit($text, $limit) : $text;
     }
+
+    /**
+     * Extract clean non-empty text lines from either legacy newline text or Summernote HTML.
+     */
+    public static function lines(?string $content): array
+    {
+        if (empty($content)) {
+            return [];
+        }
+
+        // Convert block endings and line breaks to newline before stripping tags
+        $normalized = preg_replace('#<\s*br\s*/?\s*>#i', "\n", $content);
+        $normalized = preg_replace('#</\s*(p|li|div|tr|h[1-6])\s*>#i', "\n", $normalized);
+        $plain = html_entity_decode(strip_tags($normalized), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        $lines = preg_split('/\r\n|\r|\n/', $plain) ?: [];
+        $result = [];
+        foreach ($lines as $line) {
+            // Normalize non-breaking spaces and trim
+            $clean = trim(preg_replace('/[\x{00A0}\s]+/u', ' ', $line));
+            if ($clean !== '') {
+                $result[] = $clean;
+            }
+        }
+        return $result;
+    }
 }

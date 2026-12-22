@@ -276,7 +276,7 @@
                 <h2 class="promo-title">
                     {!! str_replace('Bontang', '<span class="highlight">Bontang</span>', $promo->title) !!}
                 </h2>
-                <p class="promo-description">{{ $promo->description }}</p>
+                <div class="promo-description">{!! \App\Support\RichText::render($promo->description) !!}</div>
 
                 <div class="countdown-wrapper">
                     <p class="countdown-text">{{ __('Berakhir dalam:') }}</p>
@@ -327,7 +327,7 @@
                                     <span class="child-badge">{{ $item->badge_text }}</span>
                                     <span class="discount-percent">{{ $item->discount_label }}</span>
                                 </div>
-                                <p style="font-size: 13px; color: #94a3b8; margin-bottom: 12px;">{{ $item->short_desc }}</p>
+                                <div style="font-size: 13px; color: #94a3b8; margin-bottom: 12px;">{!! \App\Support\RichText::render($item->short_desc) !!}</div>
 <div class="child-pricing">
     @if(!empty($item->pricing_details) && is_iterable($item->pricing_details))
         @foreach($item->pricing_details as $detail)

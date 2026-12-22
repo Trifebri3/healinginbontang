@@ -86,14 +86,14 @@
                         @endif
 
                         @if(!empty($item->meeting_point) || !empty($item->excludes))
-                            <p style="font-size:11px;color:#64748b;margin:0 0 12px;line-height:1.4;">
+                            <div style="font-size:11px;color:#64748b;margin:0 0 12px;line-height:1.4;">
                                 @if(!empty($item->meeting_point))
-                                    <strong>{{ __('Titik Kumpul:') }}</strong> {{ $item->meeting_point }}@if(!empty($item->excludes))<br>@endif
+                                    <div><strong>{{ __('Titik Kumpul:') }}</strong> {{ $item->meeting_point }}</div>
                                 @endif
                                 @if(!empty($item->excludes))
-                                    <strong>{{ __('Belum termasuk:') }}</strong> {{ $item->excludes }}
+                                    <div><strong>{{ __('Belum termasuk:') }}</strong> {!! \App\Support\RichText::render($item->excludes) !!}</div>
                                 @endif
-                            </p>
+                            </div>
                         @endif
                         
                         <div class="tour-actions mt-3" style="grid-template-columns: 1fr;">

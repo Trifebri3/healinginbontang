@@ -516,14 +516,14 @@
 
                         {{-- Tidak Termasuk & Ketentuan (DB) --}}
                         @if(!empty($item->excludes) || !empty($item->terms))
-                            <p class="pkg-exclude-note">
+                            <div class="pkg-exclude-note">
                                 @if(!empty($item->excludes))
-                                    <strong>{{ __('Belum termasuk:') }}</strong> {{ $item->excludes }}@if(!empty($item->terms))<br>@endif
+                                    <div><strong>{{ __('Belum termasuk:') }}</strong> {!! \App\Support\RichText::render($item->excludes) !!}</div>
                                 @endif
                                 @if(!empty($item->terms))
-                                    <strong>{{ __('Ketentuan:') }}</strong> {{ $item->terms }}
+                                    <div><strong>{{ __('Ketentuan:') }}</strong> {!! \App\Support\RichText::render($item->terms) !!}</div>
                                 @endif
-                            </p>
+                            </div>
                         @endif
 
                         {{-- Single Primary Button: Booking Only --}}

@@ -162,16 +162,152 @@
         .main-wrapper {
             margin-left: var(--sidebar-width);
             width: calc(100% - var(--sidebar-width));
+            min-width: 0;
+            max-width: 100%;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             transition: 0.3s ease;
         }
 
-        /* Mobile Adjustments */
+        .admin-main {
+            padding: 24px 28px;
+            flex: 1;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        /* Mobile Sidebar Backdrop */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
+            z-index: 999;
+        }
+        .sidebar-backdrop.active { display: block; }
+        .sidebar-close-btn {
+            display: none;
+            margin-left: auto;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.16);
+            color: #ffffff;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        /* Global Responsive Admin Safeguards */
+        .table-responsive,
+        .table-wrapper {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .admin-main img { max-width: 100%; }
+        .admin-main input[type="text"],
+        .admin-main input[type="email"],
+        .admin-main input[type="password"],
+        .admin-main input[type="url"],
+        .admin-main input[type="number"],
+        .admin-main input[type="date"],
+        .admin-main input[type="file"],
+        .admin-main select,
+        .admin-main textarea {
+            max-width: 100%;
+        }
+
+        /* Responsive Adjustments (Tablet & Mobile) */
         @media (max-width: 992px) {
-            .sidebar { transform: translateX(-100%); }
+            .sidebar {
+                transform: translateX(-100%);
+                box-shadow: 0 20px 50px rgba(2, 6, 23, 0.45);
+                width: min(280px, 84vw);
+            }
             .sidebar.active { transform: translateX(0); }
+            .sidebar-close-btn { display: inline-flex; }
             .main-wrapper { margin-left: 0; width: 100%; }
+            .admin-main { padding: 18px 16px; }
+        }
+
+        @media (max-width: 768px) {
+            .admin-main { padding: 14px 12px; }
+            /* Collapse inline 2-column grids cleanly on phones/small tablets */
+            .admin-main div[style*="grid-template-columns: 1fr 1fr"],
+            .admin-main div[style*="grid-template-columns: 350px 1fr"],
+            .admin-main div[style*="grid-template-columns: repeat(2"],
+            .admin-main .grid-layout,
+            .admin-main .input-grid {
+                grid-template-columns: 1fr !important;
+            }
+            .admin-main .card-header-gradient,
+            .admin-main .form-body,
+            .admin-main .custom-card {
+                border-radius: 12px;
+            }
+            .admin-main h2,
+            .admin-main .title,
+            .admin-main .header-title {
+                font-size: 1.3rem !important;
+                line-height: 1.25;
+            }
+            .form-tabs {
+                overflow-x: auto;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: thin;
+            }
+            .tab-item {
+                padding: 9px 14px;
+                font-size: 13px;
+                flex-shrink: 0;
+            }
+            /* Avoid nested extra padding from inner wrappers on mobile */
+            .admin-main > .admin-about-wrapper,
+            .admin-main > .admin-container {
+                padding: 0 !important;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .note-editor.note-frame .note-toolbar {
+                padding: 4px !important;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 2px;
+            }
+            .note-editor.note-frame .note-btn-group {
+                margin: 2px !important;
+            }
+            .note-editor.note-frame .note-btn {
+                padding: 5px 7px !important;
+                font-size: 12px !important;
+            }
+            .note-editor.note-frame .note-editable {
+                padding: 12px !important;
+                font-size: 0.92rem !important;
+            }
+            .note-modal-content {
+                width: calc(100vw - 24px) !important;
+                max-width: 480px !important;
+                margin: 20px auto !important;
+            }
+            .admin-main input[type="text"],
+            .admin-main input[type="email"],
+            .admin-main input[type="password"],
+            .admin-main input[type="url"],
+            .admin-main input[type="number"],
+            .admin-main input[type="date"],
+            .admin-main select {
+                font-size: 16px !important;
+            }
         }
 
         /* Language Tabs style */
@@ -189,6 +325,8 @@
             overflow: hidden;
             background: #ffffff;
             margin-top: 2px;
+            max-width: 100%;
+            width: 100% !important;
         }
         .note-editor.note-frame .note-toolbar {
             background: #f8fafc !important;
@@ -222,6 +360,9 @@
 </head>
 <body>
 
+    <!-- Mobile Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
     <!-- Sidebar Included -->
     @include('admin.layouts.sidebar')
 
@@ -229,7 +370,7 @@
         <!-- Header Included -->
         @include('admin.layouts.header')
 
-        <main style="padding: 30px; flex: 1;">
+        <main class="admin-main">
             @if(session('success'))
                 <div style="background-color: #ecfdf5; border: 1px solid #10b981; border-radius: 8px; padding: 16px; margin-bottom: 24px; color: #065f46; display: flex; align-items: center; gap: 12px; font-weight: 500; font-size: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
                     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="flex-shrink: 0;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -267,8 +408,25 @@
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
     <script>
         function toggleSidebar() {
-            document.querySelector('.sidebar').classList.toggle('active');
+            const sb = document.querySelector('.sidebar');
+            const bd = document.getElementById('sidebarBackdrop');
+            const open = sb.classList.toggle('active');
+            if (bd) bd.classList.toggle('active', open);
+            document.body.style.overflow = open ? 'hidden' : '';
         }
+        function closeSidebar() {
+            const sb = document.querySelector('.sidebar');
+            const bd = document.getElementById('sidebarBackdrop');
+            if (sb) sb.classList.remove('active');
+            if (bd) bd.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeSidebar();
+        });
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 992) closeSidebar();
+        });
         AOS.init();
 
         // Global Rich Text Editor (Summernote Lite) with direct image upload

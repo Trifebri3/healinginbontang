@@ -92,13 +92,13 @@
                         </div>
 
                         <div class="form-floating-group mb-4">
-                            <label class="custom-label">Fasilitas Termasuk <small style="color:#64748b;font-weight:400;">(1 item per baris)</small></label>
-                            <textarea name="includes" data-plain="true" rows="5" class="custom-input">{{ old('includes', $package->includes) }}</textarea>
+                            <label class="custom-label">Fasilitas Termasuk <small style="color:#64748b;font-weight:400;">(1 item per baris / bullet list)</small></label>
+                            <textarea name="includes" rows="5" class="custom-input">{{ old('includes', $package->includes) }}</textarea>
                         </div>
 
                         <div class="form-floating-group mb-4">
                             <label class="custom-label">Alur Perjalanan / Itinerary <small style="color:#64748b;font-weight:400;">(format per baris: 08.00–08.30 | Keterangan)</small></label>
-                            <textarea name="itinerary" data-plain="true" rows="5" class="custom-input">{{ old('itinerary', $package->itinerary) }}</textarea>
+                            <textarea name="itinerary" rows="5" class="custom-input">{{ old('itinerary', $package->itinerary) }}</textarea>
                         </div>
 
                         <div class="form-floating-group mb-4">

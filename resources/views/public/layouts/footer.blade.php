@@ -147,7 +147,7 @@
                     </picture>
                 </div>
                 <h2 class="footer-logo">{{ $site->site_name ?? 'Healing in Bontang' }}</h2>
-                <p class="footer-tagline">{{ $footerTagline }}</p>
+                <div class="footer-tagline">{!! \App\Support\RichText::render($footerTagline) !!}</div>
 
 <div class="social-links">
     <!-- Instagram -->

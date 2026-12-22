@@ -10,6 +10,7 @@
             <div style="font-weight: 800; letter-spacing: 0.4px; font-size: 14px; line-height: 1.15;">HEALING ADMIN</div>
             <div style="font-size: 10.5px; color: #94a3b8;">Panel Kelola Website</div>
         </div>
+        <button type="button" class="sidebar-close-btn" onclick="closeSidebar()" aria-label="Tutup Menu">&times;</button>
     </div>
 
     <div class="sidebar-scroll">

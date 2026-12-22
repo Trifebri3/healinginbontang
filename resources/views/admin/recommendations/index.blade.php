@@ -55,7 +55,7 @@
     </div>
 
     {{-- Filter by Category --}}
-    <div style="display: flex; gap: 8px; margin-bottom: 18px;">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;">
         <a href="{{ route('admin.recommendations.index') }}" style="padding: 6px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; text-decoration: none; {{ !request('category') ? 'background: #0284c7; color: #ffffff;' : 'background: #e2e8f0; color: #475569;' }}">
             Semua ({{ \App\Models\Recommendation::count() }})
         </a>

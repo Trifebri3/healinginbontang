@@ -199,7 +199,7 @@
                                 </div>
                                 <div class="point-detail">
                                     <h3>{{ $feat->title }}</h3>
-                                    <p>{{ $feat->description }}</p>
+                                    <div>{!! \App\Support\RichText::render($feat->description) !!}</div>
                                 </div>
                             </div>
                         @endforeach
