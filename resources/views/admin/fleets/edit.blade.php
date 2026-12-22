@@ -62,17 +62,17 @@
 
             <div style="margin-bottom: 16px;">
                 <label style="display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 6px;">Spesifikasi Kapal <small style="color:#64748b;font-weight:400;">(1 poin per baris)</small></label>
-                <textarea name="specs" rows="4" style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px;">{{ old('specs', $fleet->specs) }}</textarea>
+                <textarea name="specs" data-plain="true" rows="4" style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px;">{{ old('specs', $fleet->specs) }}</textarea>
             </div>
 
             <div style="margin-bottom: 16px;">
                 <label style="display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 6px;">Fasilitas Kapal <small style="color:#64748b;font-weight:400;">(1 poin per baris)</small></label>
-                <textarea name="facilities" rows="4" style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px;">{{ old('facilities', $fleet->facilities) }}</textarea>
+                <textarea name="facilities" data-plain="true" rows="4" style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px;">{{ old('facilities', $fleet->facilities) }}</textarea>
             </div>
 
             <div style="margin-bottom: 16px;">
                 <label style="display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 6px;">Standar Keselamatan <small style="color:#64748b;font-weight:400;">(1 poin per baris)</small></label>
-                <textarea name="safety" rows="4" style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px;">{{ old('safety', $fleet->safety) }}</textarea>
+                <textarea name="safety" data-plain="true" rows="4" style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px;">{{ old('safety', $fleet->safety) }}</textarea>
             </div>
 
             <div style="margin-bottom: 16px;">

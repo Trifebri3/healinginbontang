@@ -297,10 +297,10 @@
                                         <div class="rekom-price-chip">{{ $item->price_range }}</div>
                                     @endif
 
-                                    <p class="rekom-card-desc">{{ $item->short_description }}</p>
+                                    <div class="rekom-card-desc">{!! \App\Support\RichText::render($item->short_description) !!}</div>
 
                                     @if(!empty($item->content))
-                                        <p class="rekom-card-extra">{{ strip_tags($item->content) }}</p>
+                                        <div class="rekom-card-extra">{!! \App\Support\RichText::render($item->content) !!}</div>
                                     @endif
 
                                     <div class="rekom-meta-list">

@@ -69,7 +69,7 @@
                             </p>
                         @endif
                         @if(!empty($package->description))
-                            <p>{{ $package->description }}</p>
+                            <div>{!! \App\Support\RichText::render($package->description) !!}</div>
                         @endif
                         @if(!empty($package->meeting_point))
                             <p><strong>{{ __('Titik Kumpul:') }}</strong> {{ $package->meeting_point }}</p>

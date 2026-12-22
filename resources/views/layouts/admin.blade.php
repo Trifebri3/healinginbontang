@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel | Eco-Tourism Bontang</title>
+    <title>Admin Panel | Healing in Bontang</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.css" rel="stylesheet">
     <style>
         :root {
             --sidebar-width: 260px;
@@ -179,6 +181,43 @@
         .tab-item.active { color: #3b82f6; border-bottom: 2px solid #3b82f6; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
+
+        /* Summernote Rich Text Editor Styling */
+        .note-editor.note-frame {
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 10px !important;
+            overflow: hidden;
+            background: #ffffff;
+            margin-top: 2px;
+        }
+        .note-editor.note-frame .note-toolbar {
+            background: #f8fafc !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            padding: 6px 8px !important;
+        }
+        .note-editor.note-frame .note-editable {
+            background: #ffffff !important;
+            color: #1e293b !important;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 0.94rem !important;
+            line-height: 1.7 !important;
+            padding: 14px 16px !important;
+        }
+        .note-editor.note-frame .note-editable img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+        .note-editor.note-frame .note-btn {
+            border-radius: 6px !important;
+            border-color: #e2e8f0 !important;
+            color: #334155 !important;
+        }
+        .note-editor.note-frame .note-btn:hover {
+            background: #e0f2fe !important;
+            color: #0369a1 !important;
+        }
     </style>
 </head>
 <body>
@@ -223,6 +262,8 @@
         @include('admin.layouts.footer')
     </div>
 
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.js"></script>
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
     <script>
         function toggleSidebar() {
@@ -230,8 +271,110 @@
         }
         AOS.init();
 
-        // Global Form Language Tabs switcher
+        // Global Rich Text Editor (Summernote Lite) with direct image upload
+        function uploadEditorImage(file, editorEl) {
+            const formData = new FormData();
+            formData.append('image', file);
+            const tokenMeta = document.querySelector('meta[name="csrf-token"]');
+            fetch("{{ route('admin.editor.upload') }}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': tokenMeta ? tokenMeta.getAttribute('content') : ''
+                },
+                body: formData
+            })
+            .then(async res => {
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.url) {
+                    throw new Error(data.message || 'Gagal mengunggah gambar (maks 4MB, JPG/PNG/WebP/GIF).');
+                }
+                $(editorEl).summernote('insertImage', data.url);
+            })
+            .catch(err => {
+                alert(err.message || 'Upload gambar gagal.');
+            });
+        }
+
+        function initRichEditors(root) {
+            if (typeof $ === 'undefined' || !$.fn || !$.fn.summernote) return;
+            const scope = root || document;
+            scope.querySelectorAll('textarea:not([data-plain="true"]):not([data-editor-ready="1"])').forEach(function(el) {
+                el.setAttribute('data-editor-ready', '1');
+                const rows = parseInt(el.getAttribute('rows') || '4', 10);
+                const name = el.getAttribute('name') || '';
+                const isMainBody = /content|opening_story/.test(name) || el.id === 'editor-id' || el.id === 'editor-en' || rows >= 8;
+                const height = isMainBody ? 360 : (rows >= 4 ? 190 : 130);
+                const placeholder = el.getAttribute('placeholder') || 'Tulis teks di sini...';
+
+                // Prevent hidden-required browser submit block
+                if (el.hasAttribute('required')) {
+                    el.setAttribute('data-was-required', '1');
+                    el.removeAttribute('required');
+                }
+
+                const toolbar = isMainBody
+                    ? [
+                        ['style', ['style']],
+                        ['font', ['bold', 'italic', 'underline', 'strikethrough', 'clear']],
+                        ['fontsize', ['fontsize']],
+                        ['color', ['color']],
+                        ['para', ['ul', 'ol', 'paragraph']],
+                        ['table', ['table']],
+                        ['insert', ['link', 'picture', 'video', 'hr']],
+                        ['view', ['fullscreen', 'codeview']]
+                    ]
+                    : [
+                        ['style', ['bold', 'italic', 'underline', 'clear']],
+                        ['color', ['color']],
+                        ['para', ['ul', 'ol', 'paragraph']],
+                        ['insert', ['link', 'picture']],
+                        ['view', ['codeview']]
+                    ];
+
+                $(el).summernote({
+                    height: height,
+                    placeholder: placeholder,
+                    toolbar: toolbar,
+                    dialogsInBody: true,
+                    callbacks: {
+                        onImageUpload: function(files) {
+                            for (let i = 0; i < files.length; i++) {
+                                uploadEditorImage(files[i], el);
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        // Global Form Language Tabs switcher & Editor initialization
         document.addEventListener('DOMContentLoaded', function() {
+            initRichEditors(document);
+
+            // Sync & validate Summernote before submit
+            document.body.addEventListener('submit', function(e) {
+                const form = e.target;
+                if (!form || !form.querySelectorAll) return;
+                let invalidMsg = null;
+                form.querySelectorAll('textarea[data-editor-ready="1"]').forEach(function(el) {
+                    const code = $(el).summernote('code');
+                    el.value = code;
+                    if (el.getAttribute('data-was-required') === '1') {
+                        const tmp = document.createElement('div');
+                        tmp.innerHTML = code;
+                        const hasText = tmp.textContent.trim().length > 0;
+                        const hasMedia = tmp.querySelector('img, iframe') !== null;
+                        if (!hasText && !hasMedia) {
+                            invalidMsg = 'Mohon isi semua kolom wajib terlebih dahulu.';
+                        }
+                    }
+                });
+                if (invalidMsg) {
+                    e.preventDefault();
+                    alert(invalidMsg);
+                }
+            });
+
             document.body.addEventListener('click', function(e) {
                 if (e.target.classList.contains('tab-item')) {
                     const tabBtn = e.target;
@@ -239,25 +382,35 @@
                     const tabContainer = tabBtn.closest('.form-tabs').parentElement;
                     
                     if (tabContainer && tabId) {
-                        // Remove active class from other buttons in the same tab list
                         tabBtn.closest('.form-tabs').querySelectorAll('.tab-item').forEach(btn => {
                             btn.classList.remove('active');
                         });
-                        // Add active class to clicked button
                         tabBtn.classList.add('active');
 
-                        // Hide other content tabs
                         tabContainer.querySelectorAll(':scope > .tab-content').forEach(content => {
                             content.classList.remove('active');
                         });
-                        // Show targeted content tab
                         const targetContent = tabContainer.querySelector('#' + tabId);
                         if (targetContent) {
                             targetContent.classList.add('active');
+                            initRichEditors(targetContent);
                         }
                     }
                 }
             });
+
+            // Auto-attach editor to dynamically added textareas (e.g. Promo items)
+            if (typeof MutationObserver !== 'undefined') {
+                new MutationObserver(function(mutations) {
+                    mutations.forEach(function(m) {
+                        m.addedNodes.forEach(function(node) {
+                            if (node.nodeType === 1) {
+                                initRichEditors(node);
+                            }
+                        });
+                    });
+                }).observe(document.body, { childList: true, subtree: true });
+            }
         });
     </script>
 </body>

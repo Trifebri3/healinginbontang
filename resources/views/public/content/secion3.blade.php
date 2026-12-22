@@ -475,7 +475,7 @@
 
                         {{-- Deskripsi Langsung (DB) --}}
                         @if(!empty($item->description))
-                            <p class="pkg-desc-inline">{{ $item->description }}</p>
+                            <div class="pkg-desc-inline">{!! \App\Support\RichText::render($item->description) !!}</div>
                         @endif
 
                         {{-- Fasilitas Termasuk (DB) --}}

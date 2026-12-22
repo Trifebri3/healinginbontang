@@ -61,15 +61,15 @@
 
                 {{-- Short Intro --}}
                 <div style="background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 18px; border-radius: 8px; margin-bottom: 24px; font-size: 0.95rem; color: #0369a1; line-height: 1.6;">
-                    {{ $item->short_description }}
+                    {!! \App\Support\RichText::render($item->short_description) !!}
                 </div>
 
                 {{-- Full Description / Content --}}
-                <div style="font-size: 0.96rem; line-height: 1.75; color: #334155; margin-bottom: 30px;">
+                <div class="rich-render-box" style="font-size: 0.96rem; line-height: 1.75; color: #334155; margin-bottom: 30px;">
                     @if($item->content)
-                        {!! nl2br(e($item->content)) !!}
+                        {!! \App\Support\RichText::render($item->content) !!}
                     @else
-                        <p>{{ $item->short_description }}</p>
+                        {!! \App\Support\RichText::render($item->short_description) !!}
                     @endif
                 </div>
 

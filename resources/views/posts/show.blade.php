@@ -50,10 +50,10 @@
             <!-- Article Content -->
             <div class="article-body">
                 <div class="article-excerpt-detail">
-                    {{ $post->excerpt }}
+                    {!! \App\Support\RichText::render($post->excerpt) !!}
                 </div>
                 <div class="article-full-content">
-                    {!! nl2br(e($post->content)) !!}
+                    {!! \App\Support\RichText::render($post->content) !!}
                 </div>
             </div>
 
@@ -131,6 +131,14 @@
 </section>
 
 <style>
+.article-full-content img { max-width: 100%; height: auto; border-radius: 12px; margin: 16px 0; display: block; }
+.article-full-content h1, .article-full-content h2, .article-full-content h3 { margin: 22px 0 10px; font-weight: 800; color: #0f172a; line-height: 1.3; }
+.article-full-content ul, .article-full-content ol { padding-left: 24px; margin: 12px 0; }
+.article-full-content blockquote { border-left: 4px solid #0284c7; background: #f0f9ff; padding: 12px 18px; border-radius: 8px; margin: 16px 0; color: #0369a1; }
+.article-full-content table { width: 100%; border-collapse: collapse; margin: 16px 0; overflow-x: auto; display: block; }
+.article-full-content th, .article-full-content td { border: 1px solid #e2e8f0; padding: 8px 12px; text-align: left; }
+.article-full-content iframe { width: 100%; max-width: 100%; aspect-ratio: 16/9; border-radius: 12px; margin: 16px 0; }
+.article-full-content a { color: #0284c7; text-decoration: underline; }
 /* ============================================
    VARIABLES
 ============================================ */

@@ -138,7 +138,7 @@
                     </div>
                     <div class="desti-card-body">
                         <h3>{{ $dest->name }}</h3>
-                        <p>{{ $dest->description ?? __('Pesona keindahan laut khas Kota Bontang.') }}</p>
+                        <div style="font-size:0.84rem;color:#475569;line-height:1.5;">{!! \App\Support\RichText::render($dest->description ?? __('Pesona keindahan laut khas Kota Bontang.')) !!}</div>
                     </div>
                 </article>
             @empty

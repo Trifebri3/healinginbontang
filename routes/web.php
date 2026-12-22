@@ -205,6 +205,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     // Pengaturan Situs (Kontak, Footer, Sosmed, Judul Section, CTA)
     Route::get('site-settings', [AdminSiteSettingController::class, 'index'])->name('site-settings.index');
     Route::post('site-settings', [AdminSiteSettingController::class, 'update'])->name('site-settings.update');
+
+    // Upload Gambar untuk Rich Text Editor (Summernote)
+    Route::post('editor/upload-image', function (\Illuminate\Http\Request $request) {
+        $request->validate([
+            'image' => 'required|image|mimes:jpeg,png,jpg,webp,gif|max:4096',
+        ]);
+        $path = $request->file('image')->store('editor', 'public');
+        return response()->json([
+            'url' => asset('storage/' . $path),
+        ]);
+    })->name('editor.upload');
 });
 
 /*

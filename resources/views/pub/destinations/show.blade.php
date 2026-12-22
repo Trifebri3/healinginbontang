@@ -28,7 +28,7 @@
                         <h1 class="destination-detail-title">{{ $destination->name }}</h1>
 
                         <div class="destination-detail-description">
-                            <p>{{ $destination->description }}</p>
+                            {!! \App\Support\RichText::render($destination->description) !!}
                         </div>
 
                         <div class="destination-info-box">

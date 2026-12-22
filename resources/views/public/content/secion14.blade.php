@@ -324,7 +324,7 @@
                         <div class="boat-summary-body">
                             <h3 class="boat-card-name">{{ $fleet->name }}</h3>
                             @if(!empty($fleet->description))
-                                <p class="boat-desc-direct">{{ $fleet->description }}</p>
+                                <div class="boat-desc-direct">{!! \App\Support\RichText::render($fleet->description) !!}</div>
                             @endif
 
                             <div class="boat-specs-row">
