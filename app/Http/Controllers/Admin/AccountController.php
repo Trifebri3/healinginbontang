@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -15,20 +14,8 @@ class AccountController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $totalAdmins = User::count();
 
-        $securityChecks = [
-            ['label' => 'Semua Route /admin Terproteksi Login & Sesi', 'ok' => true],
-            ['label' => 'Registrasi Publik (/register) Dinonaktifkan', 'ok' => true],
-            ['label' => 'Rate Limit Anti Brute-Force Login', 'ok' => true],
-            ['label' => 'Proteksi CSRF & Header Keamanan (HSTS, XFO, nosniff)', 'ok' => true],
-            ['label' => 'Enkripsi Sesi (SESSION_ENCRYPT=true)', 'ok' => (bool) config('session.encrypt')],
-            ['label' => 'Cookie Aman HTTPS (SESSION_SECURE_COOKIE=true)', 'ok' => (bool) config('session.secure')],
-            ['label' => 'Mode Debug Nonaktif (APP_DEBUG=false)', 'ok' => !config('app.debug')],
-            ['label' => 'Koneksi HTTPS / Production', 'ok' => request()->isSecure() || app()->environment('production')],
-        ];
-
-        return view('admin.account.index', compact('user', 'totalAdmins', 'securityChecks'));
+        return view('admin.account.index', compact('user'));
     }
 
     public function updateProfile(Request $request)

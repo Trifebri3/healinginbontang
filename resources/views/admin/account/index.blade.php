@@ -72,26 +72,5 @@
             </form>
         </div>
     </div>
-
-    {{-- Card 3: Status Keamanan Sistem --}}
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
-            <h3 style="margin:0;font-size:1.05rem;font-weight:800;color:#0f172a;">Status Keamanan Sistem</h3>
-            <span style="padding:4px 10px;border-radius:99px;background:#f0f9ff;color:#0369a1;font-size:0.78rem;font-weight:700;">Total Akun Admin: {{ $totalAdmins }}</span>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px;">
-            @foreach($securityChecks as $chk)
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:{{ $chk['ok'] ? '#f0fdf4' : '#fef2f2' }};border:1px solid {{ $chk['ok'] ? '#bbf7d0' : '#fecaca' }};font-size:0.82rem;font-weight:700;color:{{ $chk['ok'] ? '#166534' : '#991b1b' }};">
-                    <span>{{ $chk['label'] }}</span>
-                    <span>{{ $chk['ok'] ? 'AMAN' : 'PERLU CEK' }}</span>
-                </div>
-            @endforeach
-        </div>
-
-        <p style="margin: 14px 0 0; font-size: 0.78rem; color: #64748b; line-height: 1.5;">
-            Tips keamanan server production: pastikan di file <code>.env</code> hosting diset <code>APP_ENV=production</code>, <code>APP_DEBUG=false</code>, <code>SESSION_ENCRYPT=true</code>, dan <code>SESSION_SECURE_COOKIE=true</code>.
-        </p>
-    </div>
 </div>
 @endsection
