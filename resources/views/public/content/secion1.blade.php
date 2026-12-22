@@ -15,7 +15,7 @@
 
     $videoOrigin = urlencode(request()->getSchemeAndHttpHost());
     $videoEmbedUrl = "https://www.youtube.com/embed/{$videoId}?autoplay=1&mute=1&loop=1&playlist={$videoId}&controls=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&enablejsapi=1&origin={$videoOrigin}";
-    $videoPosterUrl = "https://i.ytimg.com/vi/{$videoId}/hqdefault.jpg";
+    $videoPosterUrl = "https://i.ytimg.com/vi/{$videoId}/maxresdefault.jpg";
     $heroPackages = \App\Models\TravelPackage::ordered()->get();
     
     // Dynamic WhatsApp link from Admin Hero Setting
@@ -50,19 +50,21 @@
         z-index: 0;
         overflow: hidden;
         pointer-events: none;
-        background: transparent;
+        container-type: size;
+        background-color: #091224;
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
     }
 
     .video-wrapper iframe {
         position: absolute;
         top: 50%;
         left: 50%;
-        width: max(100vw, 177.78vh);
-        height: max(56.25vw, 100vh);
-        min-width: 100%;
-        min-height: 100%;
-        transform: translate(-50%, -50%) scale(1.12);
-        opacity: 0.72;
+        width: max(100cqw, 177.78cqh);
+        height: max(56.25cqw, 100cqh);
+        transform: translate(-50%, -50%) scale(1.14);
+        opacity: 0.92;
         border: 0;
         pointer-events: none;
     }
@@ -70,7 +72,7 @@
     .hero-overlay {
         position: absolute;
         inset: 0;
-        background: linear-gradient(180deg, rgba(9, 18, 36, 0.25) 0%, rgba(9, 18, 36, 0.58) 70%, #091224 100%);
+        background: linear-gradient(180deg, rgba(9, 18, 36, 0.48) 0%, rgba(9, 18, 36, 0.56) 55%, rgba(9, 18, 36, 0.88) 100%);
         z-index: 1;
     }
 
@@ -115,6 +117,7 @@
         margin: 0 0 0.5rem;
         letter-spacing: -0.4px;
         color: #ffffff;
+        text-shadow: 0 2px 16px rgba(9, 18, 36, 0.75);
     }
 
     .text-blue-accent {
@@ -124,9 +127,10 @@
     .hero-inner p {
         font-size: clamp(0.88rem, 1.2vw, 1.05rem);
         margin: 0 0 1.5rem;
-        color: #cbd5e1;
+        color: #f1f5f9;
         max-width: 600px;
         line-height: 1.5;
+        text-shadow: 0 2px 12px rgba(9, 18, 36, 0.85);
     }
 
     /* Form Pencarian: Ringkas, Tanpa Kontainer Berat */
@@ -318,8 +322,9 @@
 </style>
 
 <section id="home" class="hero-section">
-    <div class="video-wrapper" id="hero-video-wrapper" style="background: url('{{ $videoPosterUrl }}') center / cover no-repeat;">
+    <div class="video-wrapper" id="hero-video-wrapper" style="background-image: url('{{ $videoPosterUrl }}');">
         <iframe
+            id="hero-video-iframe"
             src="{{ $videoEmbedUrl }}"
             title="{{ __('Video Latar Wisata Bahari Healing in Bontang') }}"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -485,4 +490,89 @@
         const waUrl = `https://wa.me/${nomorAdmin}?text=${text}`;
         window.open(waUrl, '_blank');
     }
+
+    // Full-cover exact sizing untuk video YouTube (hilangkan ruang kosong di HP portrait / layar lebar)
+    (function () {
+        const wrapper = document.getElementById('hero-video-wrapper');
+        const iframe = document.getElementById('hero-video-iframe');
+        if (!wrapper || !iframe) return;
+
+        function fitHeroVideo() {
+            const w = wrapper.offsetWidth;
+            const h = wrapper.offsetHeight;
+            if (!w || !h) return;
+            const videoRatio = 16 / 9;
+            const overscan = 1.14;
+            if (w / h > videoRatio) {
+                const targetW = w * overscan;
+                iframe.style.width = targetW + 'px';
+                iframe.style.height = (targetW / videoRatio) + 'px';
+            } else {
+                const targetH = h * overscan;
+                iframe.style.height = targetH + 'px';
+                iframe.style.width = (targetH * videoRatio) + 'px';
+            }
+        }
+
+        fitHeroVideo();
+        window.addEventListener('resize', fitHeroVideo);
+        window.addEventListener('orientationchange', fitHeroVideo);
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(fitHeroVideo).observe(wrapper);
+        }
+
+        // Paksa autoplay muted + looping via YouTube IFrame API (dan fallback interaksi pertama di HP)
+        let ytPlayer = null;
+        let userGestureBound = false;
+
+        function forcePlayMuted() {
+            try {
+                if (ytPlayer && typeof ytPlayer.mute === 'function') {
+                    ytPlayer.mute();
+                    ytPlayer.playVideo();
+                } else if (iframe.contentWindow) {
+                    iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'mute', args: [] }), '*');
+                    iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+                }
+            } catch (e) {}
+        }
+
+        function bindGestureRetry() {
+            if (userGestureBound) return;
+            userGestureBound = true;
+            ['touchstart', 'click', 'scroll'].forEach(function (evt) {
+                window.addEventListener(evt, forcePlayMuted, { once: true, passive: true });
+            });
+        }
+
+        window.onYouTubeIframeAPIReady = function () {
+            try {
+                ytPlayer = new YT.Player('hero-video-iframe', {
+                    events: {
+                        onReady: function (e) {
+                            e.target.mute();
+                            e.target.playVideo();
+                            bindGestureRetry();
+                        },
+                        onStateChange: function (e) {
+                            if (e.data === YT.PlayerState.ENDED) {
+                                e.target.seekTo(0);
+                                e.target.playVideo();
+                            } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.UNSTARTED) {
+                                bindGestureRetry();
+                            }
+                        }
+                    }
+                });
+            } catch (e) {
+                bindGestureRetry();
+            }
+        };
+
+        const ytScript = document.createElement('script');
+        ytScript.src = 'https://www.youtube.com/iframe_api';
+        ytScript.async = true;
+        document.head.appendChild(ytScript);
+        bindGestureRetry();
+    })();
 </script>
