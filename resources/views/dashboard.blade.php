@@ -2,124 +2,364 @@
 
 @section('admin_content')
 @php
-    // Ambil Statistik Dasar
-    $totalVisits = \App\Models\Visitor::count();
-    $todayVisits = \App\Models\Visitor::where('visit_date', now()->toDateString())->count();
+    $today = now()->toDateString();
+    $yesterday = now()->subDay()->toDateString();
+    $days14Start = now()->subDays(13)->toDateString();
+    $days30Start = now()->subDays(29)->toDateString();
 
-    // Data Grafik (7 Hari Terakhir)
-    $chartData = \App\Models\Visitor::selectRaw('visit_date, count(*) as total')
-        ->where('visit_date', '>=', now()->subDays(7))
+    $publicVisitorQuery = fn () => \App\Models\Visitor::where('page_url', 'not like', '%/admin%')
+        ->where('page_url', 'not like', '%/dashboard%')
+        ->where('page_url', 'not like', '%/login%');
+
+    // KPI Utama
+    $totalVisits = $publicVisitorQuery()->count();
+    $uniqueVisitors = $publicVisitorQuery()->distinct('ip_address')->count('ip_address');
+    $todayVisits = $publicVisitorQuery()->where('visit_date', $today)->count();
+    $yesterdayVisits = $publicVisitorQuery()->where('visit_date', $yesterday)->count();
+    $weekVisits = $publicVisitorQuery()->where('visit_date', '>=', now()->subDays(6)->toDateString())->count();
+    $monthVisits = $publicVisitorQuery()->where('visit_date', '>=', $days30Start)->count();
+    $avgDaily7 = round($weekVisits / 7, 1);
+
+    if ($yesterdayVisits > 0) {
+        $todayTrend = round((($todayVisits - $yesterdayVisits) / $yesterdayVisits) * 100, 1);
+    } else {
+        $todayTrend = $todayVisits > 0 ? 100 : 0;
+    }
+
+    // Tren 14 Hari Lengkap (tanggal kosong diisi 0)
+    $rawChart = $publicVisitorQuery()
+        ->selectRaw('visit_date, count(*) as total, count(distinct ip_address) as uniq')
+        ->where('visit_date', '>=', $days14Start)
         ->groupBy('visit_date')
         ->orderBy('visit_date', 'asc')
+        ->get()
+        ->keyBy(fn ($row) => \Carbon\Carbon::parse($row->visit_date)->toDateString());
+
+    $chartLabels = [];
+    $chartTotals = [];
+    $chartUniques = [];
+    for ($i = 13; $i >= 0; $i--) {
+        $dateKey = now()->subDays($i)->toDateString();
+        $chartLabels[] = now()->subDays($i)->format('d M');
+        $chartTotals[] = (int) ($rawChart[$dateKey]->total ?? 0);
+        $chartUniques[] = (int) ($rawChart[$dateKey]->uniq ?? 0);
+    }
+
+    // Distribusi Perangkat
+    $deviceStats = $publicVisitorQuery()
+        ->selectRaw("COALESCE(NULLIF(device, ''), 'Lainnya') as label, count(*) as total")
+        ->groupBy('label')
+        ->orderByDesc('total')
         ->get();
 
-    // Statistik Perangkat
-    $deviceStats = \App\Models\Visitor::selectRaw('device, count(*) as total')
-        ->groupBy('device')
+    $topDevice = $deviceStats->first();
+    $topDevicePct = ($totalVisits > 0 && $topDevice) ? round(($topDevice->total / $totalVisits) * 100, 1) : 0;
+
+    // Metadata Browser
+    $browserStats = $publicVisitorQuery()
+        ->selectRaw("COALESCE(NULLIF(browser, ''), 'Lainnya') as label, count(*) as total")
+        ->groupBy('label')
+        ->orderByDesc('total')
+        ->take(6)
         ->get();
-@endphp
 
-<!-- Tambahkan Library Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    // Metadata OS / Platform
+    $platformStats = $publicVisitorQuery()
+        ->selectRaw("COALESCE(NULLIF(platform, ''), 'Lainnya') as label, count(*) as total")
+        ->groupBy('label')
+        ->orderByDesc('total')
+        ->take(6)
+        ->get();
 
-<div data-aos="fade-up">
-    <h2 style="margin-bottom: 20px; font-weight: 800; color: #0f172a;">Dashboard Analitik</h2>
+    // Halaman Paling Populer (strip domain agar rapi)
+    $topPagesRaw = $publicVisitorQuery()
+        ->selectRaw('page_url, count(*) as total')
+        ->groupBy('page_url')
+        ->orderByDesc('total')
+        ->take(40)
+        ->get();
 
-    <!-- Statistik Sederhana -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
-        <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 4px solid #10b981;">
-            <p style="color: #64748b; font-size: 0.8rem; margin: 0;">Total Kunjungan</p>
-            <h3 style="font-size: 1.8rem; color: #1e293b; margin: 10px 0;">{{ number_format($totalVisits) }}</h3>
-            <small style="color: #10b981; font-weight: 600;">Lifetime</small>
-        </div>
+    $topPagesAgg = [];
+    foreach ($topPagesRaw as $row) {
+        $path = parse_url($row->page_url, PHP_URL_PATH) ?: '/';
+        $path = $path === '' ? '/' : rtrim($path, '/');
+        if ($path === '') $path = '/';
+        $topPagesAgg[$path] = ($topPagesAgg[$path] ?? 0) + (int) $row->total;
+    }
+    arsort($topPagesAgg);
+    $topPages = array_slice($topPagesAgg, 0, 7, true);
+    $maxPageHits = !empty($topPages) ? max($topPages) : 1;
 
-        <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 4px solid #3b82f6;">
-            <p style="color: #64748b; font-size: 0.8rem; margin: 0;">Kunjungan Hari Ini</p>
-            <h3 style="font-size: 1.8rem; color: #1e293b; margin: 10px 0;">{{ number_format($todayVisits) }}</h3>
-            <small style="color: #64748b;">Live Update</small>
-        </div>
+    // Log Kunjungan Terbaru
+    $recentLogs = $publicVisitorQuery()
+        ->latest('id')
+        ->take(8)
+        ->get();
 
-        <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 4px solid #f59e0b;">
-            <p style="color: #64748b; font-size: 0.8rem; margin: 0;">Top Device</p>
-            <h3 style="font-size: 1.5rem; color: #1e293b; margin: 10px 0;">
-                {{ $deviceStats->sortByDesc('total')->first()->device ?? 'N/A' }}
-            </h3>
-        </div>
-    </div>
+    // Ringkasan Konten & Status Metadata SEO
+    $pkgCount = \App\Models\TravelPackage::count();
+    $destCount = \App\Models\PopularDestination::where('is_active', true)->count();
+    $fleetCount = \App\Models\Fleet::where('is_active', true)->count();
+    $postCount = \App\Models\Post::count();
+    $galleryCount = \App\Models\Gallery::count();
+    $pendingTesti = \App\Models\Testimonial::where('is_active', false)->count();
+    $siteSetting = \App\Models\SiteSetting::current();
+    $heroSetting = \App\Models\HeroSetting::first();
 
-    <!-- Grafik Utama -->
-    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
-        <!-- Grafik Kunjungan -->
-        <div style="background: white; padding: 25px; border-radius: 16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);">
-            <h4 style="margin-bottom: 20px; color: #0f172a;">Tren Kunjungan (7 Hari Terakhir)</h4>
-            <canvas id="visitorChart" height="120"></canvas>
-        </div>
+    $seoChecks = [
+        ['label' => 'llms.txt', 'ok' => file_exists(public_path('llms.txt'))],
+        ['label' => 'llms-full.txt', 'ok' => file_exists(public_path('llms-full.txt'))],
+        ['label' => 'robots.txt', 'ok' => file_exists(public_path('robots.txt'))],
+        ['label' => 'ai-catalog.json', 'ok' => file_exists(public_path('ai-catalog.json'))],
+        ['label' => 'Video Hero', 'ok' => !empty($heroSetting?->video_url)],
+        ['label' => 'Kontak Email', 'ok' => !empty($siteSetting?->email)],
+    ];
 
-        <!-- Grafik Perangkat -->
-        <div style="background: white; padding: 25px; border-radius: 16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);">
-            <h4 style="margin-bottom: 20px; color: #0f172a;">Perangkat</h4>
-            <canvas id="deviceChart"></canvas>
-        </div>
-    </div>
-</div>
-
-<script>
-    // Konfigurasi Grafik Kunjungan
-    const visitCtx = document.getElementById('visitorChart').getContext('2d');
-    new Chart(visitCtx, {
-        type: 'line',
-        data: {
-            labels: {!! json_encode($chartData->pluck('visit_date')->map(fn($d) => date('d M', strtotime($d)))) !!},
-            datasets: [{
-                label: 'Kunjungan',
-                data: {!! json_encode($chartData->pluck('total')) !!},
-                borderColor: '#3b82f6',
-                backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                borderWidth: 3,
-                fill: true,
-                tension: 0.4,
-                pointRadius: 4
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, grid: { display: false } } }
-        }
-    });
-
-    // Konfigurasi Grafik Perangkat
-    const deviceCtx = document.getElementById('deviceChart').getContext('2d');
-    new Chart(deviceCtx, {
-        type: 'doughnut',
-        data: {
-            labels: {!! json_encode($deviceStats->pluck('device')) !!},
-            datasets: [{
-                data: {!! json_encode($deviceStats->pluck('total')) !!},
-                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444'],
-                hoverOffset: 4
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } }
+    $maskIp = function (?string $ip): string {
+        if (empty($ip)) return '-';
+        if (str_contains($ip, '.')) {
+            $parts = explode('.', $ip);
+            if (count($parts) === 4) {
+                return "{$parts[0]}.{$parts[1]}.{$parts[2]}.***";
             }
         }
-    });
-</script>
+        return strlen($ip) > 10 ? substr($ip, 0, 10) . '***' : $ip;
+    };
+@endphp
 
-<div class="container-fluid mt-4">
-    <div class="card shadow-sm">
-        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Moderasi Testimoni Baru</h5>
-            <span class="badge bg-light text-dark">
-                {{ \App\Models\Testimonial::where('is_active', false)->count() }} Menunggu Approval
-            </span>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    .dash-wrap { display: flex; flex-direction: column; gap: 20px; }
+    .dash-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .dash-title { font-size: 1.55rem; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.02em; }
+    .dash-sub { font-size: 0.88rem; color: #64748b; margin: 4px 0 0; }
+    .dash-chip-live { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 0.78rem; font-weight: 700; }
+    .dash-chip-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; }
+    .kpi-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); }
+    .kpi-label { font-size: 0.76rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.65rem; font-weight: 800; color: #0f172a; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .kpi-foot { font-size: 0.76rem; font-weight: 600; color: #64748b; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .trend-up { background: #dcfce7; color: #15803d; padding: 2px 7px; border-radius: 99px; font-weight: 700; font-size: 0.72rem; }
+    .trend-down { background: #fee2e2; color: #b91c1c; padding: 2px 7px; border-radius: 99px; font-weight: 700; font-size: 0.72rem; }
+    .trend-flat { background: #f1f5f9; color: #475569; padding: 2px 7px; border-radius: 99px; font-weight: 700; font-size: 0.72rem; }
+
+    .dash-charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    .dash-meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .dash-bottom-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+
+    .panel-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03); }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .panel-title { font-size: 0.96rem; font-weight: 800; color: #0f172a; margin: 0; }
+    .panel-note { font-size: 0.75rem; color: #64748b; font-weight: 600; }
+
+    .bar-list { display: flex; flex-direction: column; gap: 11px; }
+    .bar-row { display: flex; flex-direction: column; gap: 5px; }
+    .bar-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; }
+    .bar-name { color: #1e293b; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-count { color: #475569; font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .bar-track { height: 7px; border-radius: 99px; background: #f1f5f9; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .bar-fill.green { background: linear-gradient(90deg, #059669, #34d399); }
+    .bar-fill.indigo { background: linear-gradient(90deg, #4f46e5, #818cf8); }
+
+    .seo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .seo-pill { display: flex; justify-content: space-between; align-items: center; padding: 8px 11px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; }
+    .seo-ok { color: #15803d; }
+    .seo-miss { color: #b91c1c; }
+
+    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .mini-stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; text-align: center; }
+    .mini-stat strong { display: block; font-size: 1.15rem; font-weight: 800; color: #0f172a; }
+    .mini-stat span { font-size: 0.72rem; color: #64748b; font-weight: 600; }
+
+    .quick-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .quick-btn { padding: 7px 12px; border-radius: 8px; background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+    .quick-btn:hover { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+
+    .dash-table-wrap { overflow-x: auto; }
+    .dash-table { width: 100%; border-collapse: collapse; min-width: 580px; }
+    .dash-table th { text-align: left; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+    .dash-table td { font-size: 0.82rem; color: #334155; padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .dash-table tr:last-child td { border-bottom: none; }
+    .pill-tag { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.72rem; font-weight: 700; }
+    .pill-blue { background: #e0f2fe; color: #0369a1; }
+    .pill-green { background: #dcfce7; color: #15803d; }
+    .pill-amber { background: #fef3c7; color: #b45309; }
+    .pill-red { background: #fee2e2; color: #b91c1c; }
+
+    .act-btn { display: inline-block; padding: 5px 11px; border-radius: 7px; font-size: 0.75rem; font-weight: 700; text-decoration: none; }
+    .act-approve { background: #0284c7; color: #ffffff; }
+    .act-reject { background: #fee2e2; color: #b91c1c; }
+
+    @media (max-width: 1100px) {
+        .dash-charts-grid, .dash-meta-grid, .dash-bottom-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="dash-wrap">
+    {{-- Header --}}
+    <div class="dash-header">
+        <div>
+            <h2 class="dash-title">Statistik &amp; Metadata Pengunjung</h2>
+            <p class="dash-sub">Ringkasan kunjungan publik (tanpa trafik admin/bot), perangkat, browser, halaman populer, dan status SEO website.</p>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
+        <div class="dash-chip-live">
+            <span class="dash-chip-dot"></span>
+            <span>Data Real-time • {{ now()->format('d M Y') }}</span>
+        </div>
+    </div>
+
+    {{-- 6 KPI Cards --}}
+    <div class="kpi-grid">
+        <div class="kpi-card" style="border-top: 3px solid #0284c7;">
+            <span class="kpi-label">Total Kunjungan</span>
+            <div class="kpi-value">{{ number_format($totalVisits) }}</div>
+            <div class="kpi-foot">Sepanjang waktu (publik)</div>
+        </div>
+
+        <div class="kpi-card" style="border-top: 3px solid #10b981;">
+            <span class="kpi-label">Pengunjung Unik</span>
+            <div class="kpi-value">{{ number_format($uniqueVisitors) }}</div>
+            <div class="kpi-foot">Berdasarkan IP unik</div>
+        </div>
+
+        <div class="kpi-card" style="border-top: 3px solid #3b82f6;">
+            <span class="kpi-label">Hari Ini</span>
+            <div class="kpi-value">{{ number_format($todayVisits) }}</div>
+            <div class="kpi-foot">
+                @if($todayTrend > 0)
+                    <span class="trend-up">+{{ $todayTrend }}%</span>
+                @elseif($todayTrend < 0)
+                    <span class="trend-down">{{ $todayTrend }}%</span>
+                @else
+                    <span class="trend-flat">0%</span>
+                @endif
+                <span>vs kemarin ({{ number_format($yesterdayVisits) }})</span>
+            </div>
+        </div>
+
+        <div class="kpi-card" style="border-top: 3px solid #6366f1;">
+            <span class="kpi-label">7 Hari Terakhir</span>
+            <div class="kpi-value">{{ number_format($weekVisits) }}</div>
+            <div class="kpi-foot">Rata-rata {{ $avgDaily7 }}/hari</div>
+        </div>
+
+        <div class="kpi-card" style="border-top: 3px solid #0ea5e9;">
+            <span class="kpi-label">30 Hari Terakhir</span>
+            <div class="kpi-value">{{ number_format($monthVisits) }}</div>
+            <div class="kpi-foot">Trafik bulanan publik</div>
+        </div>
+
+        <div class="kpi-card" style="border-top: 3px solid #f59e0b;">
+            <span class="kpi-label">Perangkat Utama</span>
+            <div class="kpi-value" style="font-size: 1.35rem;">{{ $topDevice->label ?? '-' }}</div>
+            <div class="kpi-foot">{{ $topDevicePct }}% dari total kunjungan</div>
+        </div>
+    </div>
+
+    {{-- Charts Row --}}
+    <div class="dash-charts-grid">
+        <div class="panel-card">
+            <div class="panel-head">
+                <h3 class="panel-title">Tren Kunjungan (14 Hari Terakhir)</h3>
+                <span class="panel-note">Total vs Pengunjung Unik</span>
+            </div>
+            <div style="position: relative; height: 260px;">
+                <canvas id="visitorChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-head">
+                <h3 class="panel-title">Distribusi Perangkat</h3>
+                <span class="panel-note">{{ number_format($totalVisits) }} hits</span>
+            </div>
+            <div style="position: relative; height: 260px; display: flex; align-items: center; justify-content: center;">
+                <canvas id="deviceChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    {{-- Metadata Breakdown: Top Pages, Browser, OS --}}
+    <div class="dash-meta-grid">
+        <div class="panel-card">
+            <div class="panel-head">
+                <h3 class="panel-title">Halaman Paling Populer</h3>
+                <span class="panel-note">Top 7 URL</span>
+            </div>
+            <div class="bar-list">
+                @forelse($topPages as $path => $hits)
+                    @php $pct = $maxPageHits > 0 ? round(($hits / $maxPageHits) * 100) : 0; @endphp
+                    <div class="bar-row">
+                        <div class="bar-row-top">
+                            <span class="bar-name" title="{{ $path }}">{{ $path === '/' ? '/ (Beranda)' : $path }}</span>
+                            <span class="bar-count">{{ number_format($hits) }}</span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill" style="width: {{ $pct }}%;"></div></div>
+                    </div>
+                @empty
+                    <p style="font-size: 0.84rem; color: #94a3b8; margin: 0;">Belum ada data halaman.</p>
+                @endforelse
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-head">
+                <h3 class="panel-title">Metadata Browser</h3>
+                <span class="panel-note">Top 6</span>
+            </div>
+            <div class="bar-list">
+                @forelse($browserStats as $b)
+                    @php $pct = $totalVisits > 0 ? round(($b->total / $totalVisits) * 100, 1) : 0; @endphp
+                    <div class="bar-row">
+                        <div class="bar-row-top">
+                            <span class="bar-name">{{ $b->label }}</span>
+                            <span class="bar-count">{{ number_format($b->total) }} ({{ $pct }}%)</span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill green" style="width: {{ max($pct, 2) }}%;"></div></div>
+                    </div>
+                @empty
+                    <p style="font-size: 0.84rem; color: #94a3b8; margin: 0;">Belum ada data browser.</p>
+                @endforelse
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-head">
+                <h3 class="panel-title">Sistem Operasi (OS)</h3>
+                <span class="panel-note">Top 6</span>
+            </div>
+            <div class="bar-list">
+                @forelse($platformStats as $p)
+                    @php $pct = $totalVisits > 0 ? round(($p->total / $totalVisits) * 100, 1) : 0; @endphp
+                    <div class="bar-row">
+                        <div class="bar-row-top">
+                            <span class="bar-name">{{ $p->label }}</span>
+                            <span class="bar-count">{{ number_format($p->total) }} ({{ $pct }}%)</span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill indigo" style="width: {{ max($pct, 2) }}%;"></div></div>
+                    </div>
+                @empty
+                    <p style="font-size: 0.84rem; color: #94a3b8; margin: 0;">Belum ada data OS.</p>
+                @endforelse
+            </div>
+        </div>
+    </div>
+
+    {{-- Bottom Row: Moderasi Testimoni & Metadata SEO/Konten --}}
+    <div class="dash-bottom-grid">
+        <div class="panel-card">
+            <div class="panel-head">
+                <h3 class="panel-title">Moderasi Testimoni Terbaru</h3>
+                <span class="pill-tag {{ $pendingTesti > 0 ? 'pill-amber' : 'pill-green' }}">
+                    {{ $pendingTesti }} Menunggu
+                </span>
+            </div>
+            <div class="dash-table-wrap">
+                <table class="dash-table">
                     <thead>
                         <tr>
                             <th>Nama</th>
@@ -130,592 +370,185 @@
                     </thead>
                     <tbody>
                         @forelse(\App\Models\Testimonial::latest()->take(5)->get() as $testi)
-                        <tr>
-                            <td>{{ $testi->name }}</td>
-                            <td>{{ Str::limit($testi->message, 40) }}</td>
-                            <td>
-                                @if($testi->is_active)
-                                    <span class="badge bg-success">Aktif</span>
-                                @else
-                                    <span class="badge bg-warning text-dark">Pending</span>
-                                @endif
-                            </td>
-                            <td>
-                                @if(!$testi->is_active)
-                                    <a href="{{ url('/admin/testimonial/approve/'.$testi->id.'/1') }}" 
-                                       class="btn btn-sm btn-primary">Approve</a>
-                                @else
-                                    <a href="{{ url('/admin/testimonial/approve/'.$testi->id.'/0') }}" 
-                                       class="btn btn-sm btn-danger">Tolak</a>
-                                @endif
-                            </td>
-                        </tr>
+                            <tr>
+                                <td style="font-weight: 700; color: #0f172a;">{{ $testi->name }}</td>
+                                <td>{{ Str::limit($testi->message, 48) }}</td>
+                                <td>
+                                    @if($testi->is_active)
+                                        <span class="pill-tag pill-green">Aktif</span>
+                                    @else
+                                        <span class="pill-tag pill-amber">Pending</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if(!$testi->is_active)
+                                        <a href="{{ url('/admin/testimonial/approve/'.$testi->id.'/1') }}" class="act-btn act-approve" onclick="return confirm('Setujui testimoni ini?')">Approve</a>
+                                    @else
+                                        <a href="{{ url('/admin/testimonial/approve/'.$testi->id.'/0') }}" class="act-btn act-reject" onclick="return confirm('Nonaktifkan testimoni ini?')">Nonaktifkan</a>
+                                    @endif
+                                </td>
+                            </tr>
                         @empty
-                        <tr>
-                            <td colspan="4" class="text-center">Belum ada testimoni.</td>
-                        </tr>
+                            <tr>
+                                <td colspan="4" style="text-align: center; color: #94a3b8; padding: 24px;">Belum ada testimoni.</td>
+                            </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
         </div>
+
+        <div class="panel-card">
+            <div class="panel-head">
+                <h3 class="panel-title">Status Konten &amp; Metadata SEO</h3>
+                <span class="panel-note">Cek Cepat</span>
+            </div>
+
+            <div class="mini-stats">
+                <div class="mini-stat"><strong>{{ $pkgCount }}</strong><span>Paket</span></div>
+                <div class="mini-stat"><strong>{{ $destCount }}</strong><span>Destinasi</span></div>
+                <div class="mini-stat"><strong>{{ $fleetCount }}</strong><span>Armada</span></div>
+                <div class="mini-stat"><strong>{{ $galleryCount }}</strong><span>Galeri</span></div>
+                <div class="mini-stat"><strong>{{ $postCount }}</strong><span>Artikel</span></div>
+                <div class="mini-stat"><strong>{{ $pendingTesti }}</strong><span>Pending</span></div>
+            </div>
+
+            <div class="seo-grid">
+                @foreach($seoChecks as $chk)
+                    <div class="seo-pill">
+                        <span>{{ $chk['label'] }}</span>
+                        <span class="{{ $chk['ok'] ? 'seo-ok' : 'seo-miss' }}">{{ $chk['ok'] ? 'OK' : 'Kosong' }}</span>
+                    </div>
+                @endforeach
+            </div>
+
+            <div style="font-size: 0.78rem; color: #475569; margin-bottom: 12px; line-height: 1.5;">
+                <strong>Brand:</strong> {{ $siteSetting->site_name ?? 'Healing in Bontang' }}<br>
+                <strong>Email:</strong> {{ $siteSetting->email ?? '-' }}
+            </div>
+
+            <div class="quick-links">
+                <a href="{{ route('admin.site-settings.index') }}" class="quick-btn">Edit Kontak &amp; Teks</a>
+                <a href="{{ route('admin.hero.index') }}" class="quick-btn">Edit Hero &amp; Video</a>
+                <a href="{{ route('admin.packages.index') }}" class="quick-btn">Kelola Paket</a>
+                <a href="{{ route('admin.fleets.index') }}" class="quick-btn">Kelola Armada</a>
+            </div>
+        </div>
+    </div>
+
+    {{-- Recent Visitor Metadata Log --}}
+    <div class="panel-card">
+        <div class="panel-head">
+            <h3 class="panel-title">Log Kunjungan Terbaru (Metadata Detail)</h3>
+            <span class="panel-note">8 kunjungan publik terakhir</span>
+        </div>
+        <div class="dash-table-wrap">
+            <table class="dash-table">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Halaman</th>
+                        <th>Perangkat</th>
+                        <th>OS</th>
+                        <th>Browser</th>
+                        <th>IP (Anonim)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($recentLogs as $log)
+                        @php
+                            $logPath = parse_url($log->page_url, PHP_URL_PATH) ?: '/';
+                        @endphp
+                        <tr>
+                            <td style="white-space: nowrap;">{{ \Carbon\Carbon::parse($log->visit_date)->format('d M Y') }}</td>
+                            <td style="max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $log->page_url }}">{{ $logPath === '/' ? '/ (Beranda)' : $logPath }}</td>
+                            <td>
+                                <span class="pill-tag {{ $log->device === 'Mobile' ? 'pill-blue' : ($log->device === 'Tablet' ? 'pill-amber' : 'pill-green') }}">
+                                    {{ $log->device ?: 'Lainnya' }}
+                                </span>
+                            </td>
+                            <td>{{ $log->platform ?: 'Lainnya' }}</td>
+                            <td>{{ $log->browser ?: 'Lainnya' }}</td>
+                            <td style="font-family: ui-monospace, monospace; font-size: 0.78rem; color: #64748b;">{{ $maskIp($log->ip_address) }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: #94a3b8; padding: 24px;">Belum ada log kunjungan publik.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
-<style>
-    /* ============================================
-       ADMIN TESTIMONIAL MODERATION STYLES
-    ============================================ */
-    
-    /* Container */
-    .container-fluid {
-        padding: 0 20px;
-    }
-    
-    .mt-4 {
-        margin-top: 1.5rem;
-    }
-    
-    /* Card Styling */
-    .card {
-        background: #ffffff;
-        border-radius: 20px;
-        border: none;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-        overflow: hidden;
-        transition: all 0.3s ease;
-    }
-    
-    .card:hover {
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
-    }
-    
-    .card-header {
-        background: linear-gradient(135deg, #1a4f8b 0%, #3b82f6 100%) !important;
-        padding: 18px 24px;
-        border-bottom: none;
-    }
-    
-    .card-header h5 {
-        font-size: 1.25rem;
-        font-weight: 700;
-        margin: 0;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    
-    .card-header h5::before {
-        content: '📋';
-        font-size: 1.3rem;
-    }
-    
-    .badge {
-        padding: 6px 14px;
-        border-radius: 30px;
-        font-weight: 600;
-        font-size: 0.75rem;
-    }
-    
-    .bg-light.text-dark {
-        background: rgba(255, 255, 255, 0.2) !important;
-        color: white !important;
-        backdrop-filter: blur(5px);
-    }
-    
-    .card-body {
-        padding: 24px;
-    }
-    
-    /* Table Styling */
-    .table-responsive {
-        overflow-x: auto;
-        border-radius: 16px;
-    }
-    
-    .table {
-        width: 100%;
-        margin-bottom: 0;
-        border-collapse: separate;
-        border-spacing: 0;
-    }
-    
-    .table thead th {
-        background: #f8fafc;
-        color: #1e293b;
-        font-weight: 700;
-        font-size: 0.85rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        padding: 15px 16px;
-        border-bottom: 2px solid #e2e8f0;
-        white-space: nowrap;
-    }
-    
-    .table tbody tr {
-        transition: all 0.3s ease;
-        border-bottom: 1px solid #f1f5f9;
-    }
-    
-    .table tbody tr:hover {
-        background: #f8fafc;
-        transform: scale(1.01);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    }
-    
-    .table tbody td {
-        padding: 16px;
-        color: #334155;
-        font-size: 0.9rem;
-        vertical-align: middle;
-    }
-    
-    /* Badge Status */
-    .badge.bg-success {
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-        padding: 6px 14px;
-        border-radius: 30px;
-        font-weight: 600;
-        font-size: 0.75rem;
-    }
-    
-    .badge.bg-warning {
-        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
-        color: white !important;
-        padding: 6px 14px;
-        border-radius: 30px;
-        font-weight: 600;
-        font-size: 0.75rem;
-    }
-    
-    /* Button Styling */
-    .btn-sm {
-        padding: 6px 16px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        border-radius: 30px;
-        transition: all 0.3s ease;
-        cursor: pointer;
-        border: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-    
-    .btn-primary {
-        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-        color: white;
-    }
-    
-    .btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
-        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-    }
-    
-    .btn-danger {
-        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-        color: white;
-    }
-    
-    .btn-danger:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
-        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-    }
-    
-    /* Empty State */
-    .text-center {
-        text-align: center;
-    }
-    
-    .table tbody tr td[colspan="4"] {
-        padding: 60px 20px;
-        color: #94a3b8;
-        font-size: 0.95rem;
-    }
-    
-    .table tbody tr td[colspan="4"]::before {
-        content: '💬';
-        display: block;
-        font-size: 3rem;
-        margin-bottom: 10px;
-        opacity: 0.5;
-    }
-    
-    /* Message Preview */
-    .table tbody td:nth-child(2) {
-        max-width: 300px;
-        white-space: normal;
-        word-break: break-word;
-    }
-    
-    /* Action Buttons Container */
-    .table tbody td:last-child {
-        white-space: nowrap;
-    }
-    
-    /* Animation for new rows */
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(10px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-    
-    .table tbody tr {
-        animation: fadeIn 0.3s ease-out;
-    }
-    
-    /* Responsive Design */
-    @media (max-width: 768px) {
-        .container-fluid {
-            padding: 0 12px;
-        }
-        
-        .card-header {
-            padding: 15px 20px;
-            flex-direction: column;
-            gap: 10px;
-            text-align: center;
-        }
-        
-        .card-header h5 {
-            font-size: 1.1rem;
-        }
-        
-        .card-body {
-            padding: 16px;
-        }
-        
-        .table thead th {
-            font-size: 0.75rem;
-            padding: 12px 8px;
-        }
-        
-        .table tbody td {
-            padding: 12px 8px;
-            font-size: 0.85rem;
-        }
-        
-        .btn-sm {
-            padding: 4px 12px;
-            font-size: 0.75rem;
-        }
-        
-        .badge {
-            padding: 4px 10px;
-            font-size: 0.7rem;
-        }
-    }
-    
-    /* Modal Confirmation (Optional) */
-    .modal-confirm {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.5);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 1000;
-        opacity: 0;
-        visibility: hidden;
-        transition: all 0.3s ease;
-    }
-    
-    .modal-confirm.active {
-        opacity: 1;
-        visibility: visible;
-    }
-    
-    .modal-content-custom {
-        background: white;
-        border-radius: 24px;
-        padding: 30px;
-        max-width: 400px;
-        text-align: center;
-        animation: modalFadeIn 0.3s ease;
-    }
-    
-    @keyframes modalFadeIn {
-        from {
-            transform: scale(0.9);
-            opacity: 0;
-        }
-        to {
-            transform: scale(1);
-            opacity: 1;
-        }
-    }
-    
-    /* Tooltip */
-    [data-tooltip] {
-        position: relative;
-        cursor: pointer;
-    }
-    
-    [data-tooltip]:before {
-        content: attr(data-tooltip);
-        position: absolute;
-        bottom: 100%;
-        left: 50%;
-        transform: translateX(-50%);
-        background: #1e293b;
-        color: white;
-        padding: 4px 10px;
-        border-radius: 8px;
-        font-size: 0.7rem;
-        white-space: nowrap;
-        opacity: 0;
-        visibility: hidden;
-        transition: all 0.3s ease;
-        margin-bottom: 8px;
-    }
-    
-    [data-tooltip]:hover:before {
-        opacity: 1;
-        visibility: visible;
-    }
-    
-    /* Scrollbar Styling */
-    .table-responsive::-webkit-scrollbar {
-        height: 8px;
-    }
-    
-    .table-responsive::-webkit-scrollbar-track {
-        background: #f1f5f9;
-        border-radius: 10px;
-    }
-    
-    .table-responsive::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 10px;
-    }
-    
-    .table-responsive::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
-    }
-    
-    /* Loading State for Buttons */
-    .btn-loading {
-        opacity: 0.7;
-        cursor: not-allowed;
-        pointer-events: none;
-    }
-    
-    .btn-loading::after {
-        content: '';
-        display: inline-block;
-        width: 12px;
-        height: 12px;
-        margin-left: 8px;
-        border: 2px solid white;
-        border-radius: 50%;
-        border-top-color: transparent;
-        animation: spin 0.6s linear infinite;
-    }
-    
-    @keyframes spin {
-        to {
-            transform: rotate(360deg);
-        }
-    }
-    
-    /* Filter Section (Optional) */
-    .filter-section {
-        margin-bottom: 20px;
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-    
-    .filter-btn {
-        background: #f1f5f9;
-        border: 1px solid #e2e8f0;
-        padding: 8px 20px;
-        border-radius: 30px;
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: #64748b;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-    
-    .filter-btn:hover,
-    .filter-btn.active {
-        background: linear-gradient(135deg, #1a4f8b 0%, #3b82f6 100%);
-        color: white;
-        border-color: transparent;
-    }
-    
-    /* Search Box */
-    .search-box {
-        margin-bottom: 20px;
-        position: relative;
-    }
-    
-    .search-box input {
-        width: 100%;
-        max-width: 300px;
-        padding: 10px 16px 10px 40px;
-        border: 1.5px solid #e2e8f0;
-        border-radius: 40px;
-        font-size: 0.9rem;
-        transition: all 0.3s ease;
-    }
-    
-    .search-box input:focus {
-        outline: none;
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-    }
-    
-    .search-box::before {
-        content: '🔍';
-        position: absolute;
-        left: 15px;
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: 1rem;
-        pointer-events: none;
-    }
-    
-    /* Pagination (Optional) */
-    .pagination {
-        margin-top: 20px;
-        display: flex;
-        justify-content: center;
-        gap: 8px;
-    }
-    
-    .pagination .page-item {
-        list-style: none;
-    }
-    
-    .pagination .page-link {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
-        background: #f1f5f9;
-        color: #64748b;
-        text-decoration: none;
-        transition: all 0.3s ease;
-    }
-    
-    .pagination .page-link:hover,
-    .pagination .active .page-link {
-        background: linear-gradient(135deg, #1a4f8b 0%, #3b82f6 100%);
-        color: white;
-    }
-</style>
+
 <script>
-// Konfirmasi sebelum approve atau tolak
-document.querySelectorAll('.btn-primary, .btn-danger').forEach(button => {
-    button.addEventListener('click', function(e) {
-        const isApprove = this.classList.contains('btn-primary');
-        const action = isApprove ? 'menyetujui' : 'menolak';
-        const message = isApprove ? 'Setujui testimoni ini?' : 'Tolak testimoni ini?';
-        
-        if (!confirm(`Apakah Anda yakin ingin ${action} testimoni ini?\n\n${message}`)) {
-            e.preventDefault();
+    const visitCtx = document.getElementById('visitorChart').getContext('2d');
+    new Chart(visitCtx, {
+        type: 'line',
+        data: {
+            labels: @json($chartLabels),
+            datasets: [
+                {
+                    label: 'Total Kunjungan',
+                    data: @json($chartTotals),
+                    borderColor: '#0284c7',
+                    backgroundColor: 'rgba(2, 132, 199, 0.10)',
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 3.5,
+                    pointBackgroundColor: '#0284c7'
+                },
+                {
+                    label: 'Pengunjung Unik',
+                    data: @json($chartUniques),
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                    borderWidth: 2,
+                    borderDash: [5, 4],
+                    fill: false,
+                    tension: 0.35,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#10b981'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } }
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0 } }
+            }
         }
     });
-});
 
-// Tampilkan toast notifikasi (jika ada session success/error)
-@if(session('success'))
-    showToast('success', "{{ session('success') }}");
-@endif
-
-@if(session('error'))
-    showToast('error', "{{ session('error') }}");
-@endif
-
-function showToast(type, message) {
-    // Buat elemen toast
-    const toast = document.createElement('div');
-    toast.className = `toast-notification ${type}`;
-    toast.innerHTML = `
-        <div class="toast-icon">${type === 'success' ? '✓' : '✗'}</div>
-        <div class="toast-message">${message}</div>
-    `;
-    toast.style.cssText = `
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        background: ${type === 'success' ? '#10b981' : '#ef4444'};
-        color: white;
-        padding: 12px 20px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        z-index: 9999;
-        animation: slideIn 0.3s ease;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    `;
-    
-    document.body.appendChild(toast);
-    
-    setTimeout(() => {
-        toast.style.animation = 'slideOut 0.3s ease';
-        setTimeout(() => toast.remove(), 300);
-    }, 3000);
-}
-
-// Tambahkan CSS untuk toast animation
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes slideIn {
-        from {
-            transform: translateX(100%);
-            opacity: 0;
+    const deviceCtx = document.getElementById('deviceChart').getContext('2d');
+    new Chart(deviceCtx, {
+        type: 'doughnut',
+        data: {
+            labels: @json($deviceStats->pluck('label')),
+            datasets: [{
+                data: @json($deviceStats->pluck('total')),
+                backgroundColor: ['#0284c7', '#10b981', '#f59e0b', '#6366f1', '#94a3b8'],
+                borderWidth: 2,
+                borderColor: '#ffffff',
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } }
+            }
         }
-        to {
-            transform: translateX(0);
-            opacity: 1;
-        }
-    }
-    
-    @keyframes slideOut {
-        from {
-            transform: translateX(0);
-            opacity: 1;
-        }
-        to {
-            transform: translateX(100%);
-            opacity: 0;
-        }
-    }
-`;
-document.head.appendChild(style);
-
-// Auto-refresh data setiap 30 detik (opsional)
-let autoRefreshInterval;
-if (document.querySelector('.table')) {
-    autoRefreshInterval = setInterval(() => {
-        location.reload();
-    }, 30000);
-}
-
-// Hentikan auto-refresh saat halaman tidak aktif
-document.addEventListener('visibilitychange', function() {
-    if (document.hidden) {
-        clearInterval(autoRefreshInterval);
-    } else {
-        autoRefreshInterval = setInterval(() => {
-            location.reload();
-        }, 30000);
-    }
-});
+    });
 </script>
 @endsection
