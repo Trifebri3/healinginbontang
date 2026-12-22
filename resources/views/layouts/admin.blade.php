@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel | Healing in Bontang</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
-    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --sidebar-width: 260px;
@@ -177,13 +177,12 @@
             max-width: 100%;
         }
 
-        /* Mobile Sidebar Backdrop */
+        /* Mobile Sidebar Backdrop (no heavy blur for smooth 60fps) */
         .sidebar-backdrop {
             display: none;
             position: fixed;
             inset: 0;
             background: rgba(15, 23, 42, 0.55);
-            backdrop-filter: blur(2px);
             z-index: 999;
         }
         .sidebar-backdrop.active { display: block; }
@@ -403,9 +402,6 @@
         @include('admin.layouts.footer')
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.js"></script>
-    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
     <script>
         function toggleSidebar() {
             const sb = document.querySelector('.sidebar');
@@ -427,149 +423,202 @@
         window.addEventListener('resize', function() {
             if (window.innerWidth > 992) closeSidebar();
         });
-        AOS.init();
 
-        // Global Rich Text Editor (Summernote Lite) with direct image upload
-        function uploadEditorImage(file, editorEl) {
-            const formData = new FormData();
-            formData.append('image', file);
-            const tokenMeta = document.querySelector('meta[name="csrf-token"]');
-            fetch("{{ route('admin.editor.upload') }}", {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': tokenMeta ? tokenMeta.getAttribute('content') : ''
-                },
-                body: formData
-            })
-            .then(async res => {
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok || !data.url) {
-                    throw new Error(data.message || 'Gagal mengunggah gambar (maks 4MB, JPG/PNG/WebP/GIF).');
+        // Global Form Language Tabs switcher (instant, zero dependency)
+        document.addEventListener('click', function(e) {
+            const tabBtn = e.target.closest ? e.target.closest('.tab-item') : null;
+            if (!tabBtn) return;
+            const tabId = tabBtn.getAttribute('data-tab');
+            const tabsBar = tabBtn.closest('.form-tabs');
+            const tabContainer = tabsBar ? tabsBar.parentElement : null;
+            if (!tabContainer || !tabId) return;
+
+            tabsBar.querySelectorAll('.tab-item').forEach(btn => btn.classList.remove('active'));
+            tabBtn.classList.add('active');
+
+            tabContainer.querySelectorAll(':scope > .tab-content').forEach(content => content.classList.remove('active'));
+            const targetContent = tabContainer.querySelector('#' + tabId);
+            if (targetContent) {
+                targetContent.classList.add('active');
+                if (typeof window.__initRichEditors === 'function') {
+                    window.__initRichEditors(targetContent);
                 }
-                $(editorEl).summernote('insertImage', data.url);
-            })
-            .catch(err => {
-                alert(err.message || 'Upload gambar gagal.');
-            });
-        }
-
-        function initRichEditors(root) {
-            if (typeof $ === 'undefined' || !$.fn || !$.fn.summernote) return;
-            const scope = root || document;
-            scope.querySelectorAll('textarea:not([data-plain="true"]):not([data-editor-ready="1"])').forEach(function(el) {
-                el.setAttribute('data-editor-ready', '1');
-                const rows = parseInt(el.getAttribute('rows') || '4', 10);
-                const name = el.getAttribute('name') || '';
-                const isMainBody = /content|opening_story/.test(name) || el.id === 'editor-id' || el.id === 'editor-en' || rows >= 8;
-                const height = isMainBody ? 360 : (rows >= 4 ? 190 : 130);
-                const placeholder = el.getAttribute('placeholder') || 'Tulis teks di sini...';
-
-                // Prevent hidden-required browser submit block
-                if (el.hasAttribute('required')) {
-                    el.setAttribute('data-was-required', '1');
-                    el.removeAttribute('required');
-                }
-
-                const toolbar = isMainBody
-                    ? [
-                        ['style', ['style']],
-                        ['font', ['bold', 'italic', 'underline', 'strikethrough', 'clear']],
-                        ['fontsize', ['fontsize']],
-                        ['color', ['color']],
-                        ['para', ['ul', 'ol', 'paragraph']],
-                        ['table', ['table']],
-                        ['insert', ['link', 'picture', 'video', 'hr']],
-                        ['view', ['fullscreen', 'codeview']]
-                    ]
-                    : [
-                        ['style', ['bold', 'italic', 'underline', 'clear']],
-                        ['color', ['color']],
-                        ['para', ['ul', 'ol', 'paragraph']],
-                        ['insert', ['link', 'picture']],
-                        ['view', ['codeview']]
-                    ];
-
-                $(el).summernote({
-                    height: height,
-                    placeholder: placeholder,
-                    toolbar: toolbar,
-                    dialogsInBody: true,
-                    callbacks: {
-                        onImageUpload: function(files) {
-                            for (let i = 0; i < files.length; i++) {
-                                uploadEditorImage(files[i], el);
-                            }
-                        }
-                    }
-                });
-            });
-        }
-
-        // Global Form Language Tabs switcher & Editor initialization
-        document.addEventListener('DOMContentLoaded', function() {
-            initRichEditors(document);
-
-            // Sync & validate Summernote before submit
-            document.body.addEventListener('submit', function(e) {
-                const form = e.target;
-                if (!form || !form.querySelectorAll) return;
-                let invalidMsg = null;
-                form.querySelectorAll('textarea[data-editor-ready="1"]').forEach(function(el) {
-                    const code = $(el).summernote('code');
-                    el.value = code;
-                    if (el.getAttribute('data-was-required') === '1') {
-                        const tmp = document.createElement('div');
-                        tmp.innerHTML = code;
-                        const hasText = tmp.textContent.trim().length > 0;
-                        const hasMedia = tmp.querySelector('img, iframe') !== null;
-                        if (!hasText && !hasMedia) {
-                            invalidMsg = 'Mohon isi semua kolom wajib terlebih dahulu.';
-                        }
-                    }
-                });
-                if (invalidMsg) {
-                    e.preventDefault();
-                    alert(invalidMsg);
-                }
-            });
-
-            document.body.addEventListener('click', function(e) {
-                if (e.target.classList.contains('tab-item')) {
-                    const tabBtn = e.target;
-                    const tabId = tabBtn.getAttribute('data-tab');
-                    const tabContainer = tabBtn.closest('.form-tabs').parentElement;
-                    
-                    if (tabContainer && tabId) {
-                        tabBtn.closest('.form-tabs').querySelectorAll('.tab-item').forEach(btn => {
-                            btn.classList.remove('active');
-                        });
-                        tabBtn.classList.add('active');
-
-                        tabContainer.querySelectorAll(':scope > .tab-content').forEach(content => {
-                            content.classList.remove('active');
-                        });
-                        const targetContent = tabContainer.querySelector('#' + tabId);
-                        if (targetContent) {
-                            targetContent.classList.add('active');
-                            initRichEditors(targetContent);
-                        }
-                    }
-                }
-            });
-
-            // Auto-attach editor to dynamically added textareas (e.g. Promo items)
-            if (typeof MutationObserver !== 'undefined') {
-                new MutationObserver(function(mutations) {
-                    mutations.forEach(function(m) {
-                        m.addedNodes.forEach(function(node) {
-                            if (node.nodeType === 1) {
-                                initRichEditors(node);
-                            }
-                        });
-                    });
-                }).observe(document.body, { childList: true, subtree: true });
             }
         });
+
+        // Lazy-load jQuery + Summernote ONLY on pages that actually contain a <textarea>
+        (function () {
+            function hasTargetTextarea() {
+                return document.querySelector('textarea:not([data-plain="true"])') !== null;
+            }
+
+            function loadScript(src) {
+                return new Promise(function (resolve, reject) {
+                    const s = document.createElement('script');
+                    s.src = src;
+                    s.async = false;
+                    s.onload = resolve;
+                    s.onerror = reject;
+                    document.head.appendChild(s);
+                });
+            }
+
+            function loadCss(href) {
+                const l = document.createElement('link');
+                l.rel = 'stylesheet';
+                l.href = href;
+                document.head.appendChild(l);
+            }
+
+            function uploadEditorImage(file, editorEl) {
+                const formData = new FormData();
+                formData.append('image', file);
+                const tokenMeta = document.querySelector('meta[name="csrf-token"]');
+                fetch("{{ route('admin.editor.upload') }}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': tokenMeta ? tokenMeta.getAttribute('content') : ''
+                    },
+                    body: formData
+                })
+                .then(async res => {
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok || !data.url) {
+                        throw new Error(data.message || 'Gagal mengunggah gambar (maks 4MB, JPG/PNG/WebP/GIF).');
+                    }
+                    window.jQuery(editorEl).summernote('insertImage', data.url);
+                })
+                .catch(err => {
+                    alert(err.message || 'Upload gambar gagal.');
+                });
+            }
+
+            function initRichEditors(root) {
+                const $ = window.jQuery;
+                if (!$ || !$.fn || !$.fn.summernote) return;
+                const scope = root || document;
+                const nodes = [];
+                if (scope.matches && scope.matches('textarea:not([data-plain="true"]):not([data-editor-ready="1"])')) {
+                    nodes.push(scope);
+                }
+                if (scope.querySelectorAll) {
+                    scope.querySelectorAll('textarea:not([data-plain="true"]):not([data-editor-ready="1"])').forEach(el => nodes.push(el));
+                }
+                nodes.forEach(function (el) {
+                    if (el.closest('.note-editor')) return;
+                    el.setAttribute('data-editor-ready', '1');
+                    const rows = parseInt(el.getAttribute('rows') || '4', 10);
+                    const name = el.getAttribute('name') || '';
+                    const isMainBody = /content|opening_story/.test(name) || el.id === 'editor-id' || el.id === 'editor-en' || rows >= 8;
+                    const height = isMainBody ? 340 : (rows >= 4 ? 180 : 120);
+                    const placeholder = el.getAttribute('placeholder') || 'Tulis teks di sini...';
+
+                    if (el.hasAttribute('required')) {
+                        el.setAttribute('data-was-required', '1');
+                        el.removeAttribute('required');
+                    }
+
+                    const toolbar = isMainBody
+                        ? [
+                            ['style', ['style']],
+                            ['font', ['bold', 'italic', 'underline', 'strikethrough', 'clear']],
+                            ['fontsize', ['fontsize']],
+                            ['color', ['color']],
+                            ['para', ['ul', 'ol', 'paragraph']],
+                            ['table', ['table']],
+                            ['insert', ['link', 'picture', 'video', 'hr']],
+                            ['view', ['fullscreen', 'codeview']]
+                        ]
+                        : [
+                            ['style', ['bold', 'italic', 'underline', 'clear']],
+                            ['color', ['color']],
+                            ['para', ['ul', 'ol', 'paragraph']],
+                            ['insert', ['link', 'picture']],
+                            ['view', ['codeview']]
+                        ];
+
+                    $(el).summernote({
+                        height: height,
+                        placeholder: placeholder,
+                        toolbar: toolbar,
+                        dialogsInBody: true,
+                        callbacks: {
+                            onImageUpload: function (files) {
+                                for (let i = 0; i < files.length; i++) {
+                                    uploadEditorImage(files[i], el);
+                                }
+                            }
+                        }
+                    });
+                });
+            }
+
+            let editorBooted = false;
+            function bootEditorsIfNeeded() {
+                if (editorBooted || !hasTargetTextarea()) return;
+                editorBooted = true;
+                loadCss('https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.css');
+                loadScript('https://code.jquery.com/jquery-3.7.1.min.js')
+                    .then(() => loadScript('https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.js'))
+                    .then(() => {
+                        window.__initRichEditors = initRichEditors;
+                        initRichEditors(document);
+
+                        document.body.addEventListener('submit', function (e) {
+                            const form = e.target;
+                            if (!form || !form.querySelectorAll) return;
+                            let invalidMsg = null;
+                            form.querySelectorAll('textarea[data-editor-ready="1"]').forEach(function (el) {
+                                const code = window.jQuery(el).summernote('code');
+                                el.value = code;
+                                if (el.getAttribute('data-was-required') === '1') {
+                                    const tmp = document.createElement('div');
+                                    tmp.innerHTML = code;
+                                    const hasText = tmp.textContent.trim().length > 0;
+                                    const hasMedia = tmp.querySelector('img, iframe') !== null;
+                                    if (!hasText && !hasMedia) {
+                                        invalidMsg = 'Mohon isi semua kolom wajib terlebih dahulu.';
+                                    }
+                                }
+                            });
+                            if (invalidMsg) {
+                                e.preventDefault();
+                                alert(invalidMsg);
+                            }
+                        });
+
+                        // Lightweight observer only for dynamically added form fields (ignores Summernote internals)
+                        if (typeof MutationObserver !== 'undefined') {
+                            let rafQueued = false;
+                            const pendingRoots = new Set();
+                            new MutationObserver(function (mutations) {
+                                for (let i = 0; i < mutations.length; i++) {
+                                    const added = mutations[i].addedNodes;
+                                    for (let j = 0; j < added.length; j++) {
+                                        const node = added[j];
+                                        if (node.nodeType !== 1) continue;
+                                        if (node.closest && node.closest('.note-editor, .note-modal, .note-popover')) continue;
+                                        if (node.tagName === 'TEXTAREA' || (node.querySelector && node.querySelector('textarea:not([data-plain="true"]):not([data-editor-ready="1"])'))) {
+                                            pendingRoots.add(node);
+                                        }
+                                    }
+                                }
+                                if (pendingRoots.size && !rafQueued) {
+                                    rafQueued = true;
+                                    requestAnimationFrame(function () {
+                                        rafQueued = false;
+                                        pendingRoots.forEach(r => initRichEditors(r));
+                                        pendingRoots.clear();
+                                    });
+                                }
+                            }).observe(document.querySelector('.admin-main') || document.body, { childList: true, subtree: true });
+                        }
+                    })
+                    .catch(() => {});
+            }
+
+            document.addEventListener('DOMContentLoaded', bootEditorsIfNeeded);
+        })();
     </script>
 </body>
 </html>

@@ -2,99 +2,105 @@
 
 @section('admin_content')
 @php
-    $today = now()->toDateString();
-    $yesterday = now()->subDay()->toDateString();
-    $days14Start = now()->subDays(13)->toDateString();
-    $days30Start = now()->subDays(29)->toDateString();
-
-    $publicVisitorQuery = fn () => \App\Models\Visitor::where('page_url', 'not like', '%/admin%')
-        ->where('page_url', 'not like', '%/dashboard%')
-        ->where('page_url', 'not like', '%/login%');
-
-    // KPI Utama
-    $totalVisits = $publicVisitorQuery()->count();
-    $uniqueVisitors = $publicVisitorQuery()->distinct('ip_address')->count('ip_address');
-    $todayVisits = $publicVisitorQuery()->where('visit_date', $today)->count();
-    $yesterdayVisits = $publicVisitorQuery()->where('visit_date', $yesterday)->count();
-    $weekVisits = $publicVisitorQuery()->where('visit_date', '>=', now()->subDays(6)->toDateString())->count();
-    $monthVisits = $publicVisitorQuery()->where('visit_date', '>=', $days30Start)->count();
-    $avgDaily7 = round($weekVisits / 7, 1);
-
-    if ($yesterdayVisits > 0) {
-        $todayTrend = round((($todayVisits - $yesterdayVisits) / $yesterdayVisits) * 100, 1);
-    } else {
-        $todayTrend = $todayVisits > 0 ? 100 : 0;
+    if (request()->boolean('refresh')) {
+        \Illuminate\Support\Facades\Cache::forget('admin_dashboard_analytics_v1');
     }
 
-    // Tren 14 Hari Lengkap (tanggal kosong diisi 0)
-    $rawChart = $publicVisitorQuery()
-        ->selectRaw('visit_date, count(*) as total, count(distinct ip_address) as uniq')
-        ->where('visit_date', '>=', $days14Start)
-        ->groupBy('visit_date')
-        ->orderBy('visit_date', 'asc')
-        ->get()
-        ->keyBy(fn ($row) => \Carbon\Carbon::parse($row->visit_date)->toDateString());
+    $dash = \Illuminate\Support\Facades\Cache::remember('admin_dashboard_analytics_v1', 120, function () {
+        $today = now()->toDateString();
+        $yesterday = now()->subDay()->toDateString();
+        $days14Start = now()->subDays(13)->toDateString();
+        $days30Start = now()->subDays(29)->toDateString();
 
-    $chartLabels = [];
-    $chartTotals = [];
-    $chartUniques = [];
-    for ($i = 13; $i >= 0; $i--) {
-        $dateKey = now()->subDays($i)->toDateString();
-        $chartLabels[] = now()->subDays($i)->format('d M');
-        $chartTotals[] = (int) ($rawChart[$dateKey]->total ?? 0);
-        $chartUniques[] = (int) ($rawChart[$dateKey]->uniq ?? 0);
-    }
+        $publicVisitorQuery = fn () => \App\Models\Visitor::where('page_url', 'not like', '%/admin%')
+            ->where('page_url', 'not like', '%/dashboard%')
+            ->where('page_url', 'not like', '%/login%');
 
-    // Distribusi Perangkat
-    $deviceStats = $publicVisitorQuery()
-        ->selectRaw("COALESCE(NULLIF(device, ''), 'Lainnya') as label, count(*) as total")
-        ->groupBy('label')
-        ->orderByDesc('total')
-        ->get();
+        $totalVisits = $publicVisitorQuery()->count();
+        $uniqueVisitors = $publicVisitorQuery()->distinct('ip_address')->count('ip_address');
+        $todayVisits = $publicVisitorQuery()->where('visit_date', $today)->count();
+        $yesterdayVisits = $publicVisitorQuery()->where('visit_date', $yesterday)->count();
+        $weekVisits = $publicVisitorQuery()->where('visit_date', '>=', now()->subDays(6)->toDateString())->count();
+        $monthVisits = $publicVisitorQuery()->where('visit_date', '>=', $days30Start)->count();
+        $avgDaily7 = round($weekVisits / 7, 1);
 
-    $topDevice = $deviceStats->first();
-    $topDevicePct = ($totalVisits > 0 && $topDevice) ? round(($topDevice->total / $totalVisits) * 100, 1) : 0;
+        if ($yesterdayVisits > 0) {
+            $todayTrend = round((($todayVisits - $yesterdayVisits) / $yesterdayVisits) * 100, 1);
+        } else {
+            $todayTrend = $todayVisits > 0 ? 100 : 0;
+        }
 
-    // Metadata Browser
-    $browserStats = $publicVisitorQuery()
-        ->selectRaw("COALESCE(NULLIF(browser, ''), 'Lainnya') as label, count(*) as total")
-        ->groupBy('label')
-        ->orderByDesc('total')
-        ->take(6)
-        ->get();
+        $rawChart = $publicVisitorQuery()
+            ->selectRaw('visit_date, count(*) as total, count(distinct ip_address) as uniq')
+            ->where('visit_date', '>=', $days14Start)
+            ->groupBy('visit_date')
+            ->orderBy('visit_date', 'asc')
+            ->get()
+            ->keyBy(fn ($row) => \Carbon\Carbon::parse($row->visit_date)->toDateString());
 
-    // Metadata OS / Platform
-    $platformStats = $publicVisitorQuery()
-        ->selectRaw("COALESCE(NULLIF(platform, ''), 'Lainnya') as label, count(*) as total")
-        ->groupBy('label')
-        ->orderByDesc('total')
-        ->take(6)
-        ->get();
+        $chartLabels = [];
+        $chartTotals = [];
+        $chartUniques = [];
+        for ($i = 13; $i >= 0; $i--) {
+            $dateKey = now()->subDays($i)->toDateString();
+            $chartLabels[] = now()->subDays($i)->format('d M');
+            $chartTotals[] = (int) ($rawChart[$dateKey]->total ?? 0);
+            $chartUniques[] = (int) ($rawChart[$dateKey]->uniq ?? 0);
+        }
 
-    // Halaman Paling Populer (strip domain agar rapi)
-    $topPagesRaw = $publicVisitorQuery()
-        ->selectRaw('page_url, count(*) as total')
-        ->groupBy('page_url')
-        ->orderByDesc('total')
-        ->take(40)
-        ->get();
+        $deviceStats = $publicVisitorQuery()
+            ->selectRaw("COALESCE(NULLIF(device, ''), 'Lainnya') as label, count(*) as total")
+            ->groupBy('label')
+            ->orderByDesc('total')
+            ->get();
 
-    $topPagesAgg = [];
-    foreach ($topPagesRaw as $row) {
-        $path = parse_url($row->page_url, PHP_URL_PATH) ?: '/';
-        $path = $path === '' ? '/' : rtrim($path, '/');
-        if ($path === '') $path = '/';
-        $topPagesAgg[$path] = ($topPagesAgg[$path] ?? 0) + (int) $row->total;
-    }
-    arsort($topPagesAgg);
-    $topPages = array_slice($topPagesAgg, 0, 7, true);
-    $maxPageHits = !empty($topPages) ? max($topPages) : 1;
+        $topDevice = $deviceStats->first();
+        $topDevicePct = ($totalVisits > 0 && $topDevice) ? round(($topDevice->total / $totalVisits) * 100, 1) : 0;
 
-    // Log Kunjungan Terbaru
-    $recentLogs = $publicVisitorQuery()
-        ->latest('id')
-        ->take(8)
-        ->get();
+        $browserStats = $publicVisitorQuery()
+            ->selectRaw("CASE WHEN browser IS NULL OR browser = '' OR browser = '0' THEN 'Tidak diketahui' ELSE browser END as label, count(*) as total")
+            ->groupBy('label')
+            ->orderByDesc('total')
+            ->take(6)
+            ->get();
+
+        $platformStats = $publicVisitorQuery()
+            ->selectRaw("CASE WHEN platform IS NULL OR platform = '' OR platform = '0' THEN 'Tidak diketahui' ELSE platform END as label, count(*) as total")
+            ->groupBy('label')
+            ->orderByDesc('total')
+            ->take(6)
+            ->get();
+
+        $topPagesRaw = $publicVisitorQuery()
+            ->selectRaw('page_url, count(*) as total')
+            ->groupBy('page_url')
+            ->orderByDesc('total')
+            ->take(40)
+            ->get();
+
+        $topPagesAgg = [];
+        foreach ($topPagesRaw as $row) {
+            $path = parse_url($row->page_url, PHP_URL_PATH) ?: '/';
+            $path = $path === '' ? '/' : rtrim($path, '/');
+            if ($path === '') $path = '/';
+            $topPagesAgg[$path] = ($topPagesAgg[$path] ?? 0) + (int) $row->total;
+        }
+        arsort($topPagesAgg);
+        $topPages = array_slice($topPagesAgg, 0, 7, true);
+        $maxPageHits = !empty($topPages) ? max($topPages) : 1;
+
+        $recentLogs = $publicVisitorQuery()->latest('id')->take(8)->get();
+
+        return compact(
+            'totalVisits', 'uniqueVisitors', 'todayVisits', 'yesterdayVisits',
+            'weekVisits', 'monthVisits', 'avgDaily7', 'todayTrend',
+            'chartLabels', 'chartTotals', 'chartUniques',
+            'deviceStats', 'topDevice', 'topDevicePct',
+            'browserStats', 'platformStats', 'topPages', 'maxPageHits', 'recentLogs'
+        );
+    });
+
+    extract($dash);
 
     // Ringkasan Konten & Status Metadata SEO
     $pkgCount = \App\Models\TravelPackage::count();
@@ -110,7 +116,7 @@
         ['label' => 'llms.txt', 'ok' => file_exists(public_path('llms.txt'))],
         ['label' => 'llms-full.txt', 'ok' => file_exists(public_path('llms-full.txt'))],
         ['label' => 'robots.txt', 'ok' => file_exists(public_path('robots.txt'))],
-        ['label' => 'ai-catalog.json', 'ok' => file_exists(public_path('ai-catalog.json'))],
+        ['label' => 'ard.json', 'ok' => file_exists(public_path('.well-known/ard.json'))],
         ['label' => 'Video Hero', 'ok' => !empty($heroSetting?->video_url)],
         ['label' => 'Kontak Email', 'ok' => !empty($siteSetting?->email)],
     ];
@@ -211,9 +217,14 @@
             <h2 class="dash-title">Statistik &amp; Metadata Pengunjung</h2>
             <p class="dash-sub">Ringkasan kunjungan publik (tanpa trafik admin/bot), perangkat, browser, halaman populer, dan status SEO website.</p>
         </div>
-        <div class="dash-chip-live">
-            <span class="dash-chip-dot"></span>
-            <span>Data Real-time • {{ now()->format('d M Y') }}</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="dash-chip-live">
+                <span class="dash-chip-dot"></span>
+                <span>Update tiap 2 menit • {{ now()->format('d M Y') }}</span>
+            </div>
+            <a href="{{ route('dashboard', ['refresh' => 1]) }}" style="padding:6px 11px;border-radius:99px;background:#ffffff;border:1px solid #cbd5e1;color:#334155;font-size:0.76rem;font-weight:700;text-decoration:none;">
+                Refresh
+            </a>
         </div>
     </div>
 
@@ -586,6 +597,7 @@
             ]
         },
         options: {
+            animation: false,
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
@@ -613,6 +625,7 @@
             }]
         },
         options: {
+            animation: false,
             responsive: true,
             maintainAspectRatio: false,
             cutout: '62%',
