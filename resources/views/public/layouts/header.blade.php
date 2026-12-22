@@ -13,8 +13,8 @@
     <div class="header-container">
         <a href="{{ url('/') }}" class="logo-container">
             <picture>
-                <source srcset="{{ asset('images/logo.webp') }}" type="image/webp">
-                <img src="{{ asset('images/logo.png') }}" alt="Healing in Bontang Logo" class="logo-image" width="160" height="43" fetchpriority="high">
+                <source srcset="{{ asset('images/logo-96.webp') }} 1x, {{ asset('images/logo.webp') }} 2x" type="image/webp">
+                <img src="{{ asset('images/logo.png') }}" alt="Healing in Bontang Logo" class="logo-image" width="46" height="46" fetchpriority="high" decoding="async">
             </picture>
         </a>
 

@@ -127,6 +127,16 @@ Route::get('/robots.txt', function () {
     abort(404);
 });
 
+Route::get('/.well-known/ard.json', function () {
+    $path = public_path('.well-known/ard.json');
+    if (file_exists($path)) {
+        return response(file_get_contents($path), 200)
+            ->header('Content-Type', 'application/json; charset=UTF-8')
+            ->header('Cache-Control', 'public, max-age=86400');
+    }
+    abort(404);
+});
+
 /*
 |--------------------------------------------------------------------------
 | Authenticated Dashboard & Profile

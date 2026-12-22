@@ -33,7 +33,7 @@ class SecurityHeaders
 
         // HSTS (HTTP Strict Transport Security) on HTTPS / Production
         if ($request->isSecure() || app()->environment('production')) {
-            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
         }
 
         return $response;

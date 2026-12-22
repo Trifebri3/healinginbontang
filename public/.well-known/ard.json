@@ -1,0 +1,57 @@
+{
+  "$schema": "https://agenticresourcediscovery.org/spec/v1.0/ard.json",
+  "specVersion": "1.0",
+  "host": "https://healinginbontang.com",
+  "entries": [
+    {
+      "identifier": "urn:air:healinginbontang.com:info:llms-txt",
+      "displayName": "Healing in Bontang — Ringkasan LLMs.txt",
+      "type": "text/markdown",
+      "url": "https://healinginbontang.com/llms.txt",
+      "representativeQueries": [
+        "paket wisata bahari dan snorkeling di Bontang",
+        "sewa kapal wisata Pulau Beras Basah dan Pulau Segajah",
+        "kontak reservasi WhatsApp Healing in Bontang"
+      ]
+    },
+    {
+      "identifier": "urn:air:healinginbontang.com:info:llms-full-txt",
+      "displayName": "Healing in Bontang — Dokumentasi Lengkap LLMs",
+      "type": "text/markdown",
+      "url": "https://healinginbontang.com/llms-full.txt",
+      "representativeQueries": [
+        "harga lengkap paket snorkeling Bontang dan fasilitas kapal",
+        "spesifikasi armada KM Healing Bontang dan standar keselamatan BPBD"
+      ]
+    },
+    {
+      "identifier": "urn:air:healinginbontang.com:catalog:packages",
+      "displayName": "Katalog Paket Wisata Bahari Bontang",
+      "type": "text/html",
+      "url": "https://healinginbontang.com/packages",
+      "representativeQueries": [
+        "daftar harga paket snorkeling Bontang tanpa minimal peserta",
+        "paket family gathering dan penyeberangan Pulau Beras Basah"
+      ]
+    },
+    {
+      "identifier": "urn:air:healinginbontang.com:catalog:destinations",
+      "displayName": "Katalog Destinasi Wisata Kota Bontang",
+      "type": "text/html",
+      "url": "https://healinginbontang.com/destinasi",
+      "representativeQueries": [
+        "destinasi wisata laut populer di Bontang",
+        "info Pulau Segajah, Pulau Beras Basah, dan Kampung Malahing"
+      ]
+    },
+    {
+      "identifier": "urn:air:healinginbontang.com:seo:sitemap",
+      "displayName": "Sitemap XML Healing in Bontang",
+      "type": "application/xml",
+      "url": "https://healinginbontang.com/sitemap.xml",
+      "representativeQueries": [
+        "peta situs URL kanonikal Healing in Bontang"
+      ]
+    }
+  ]
+}

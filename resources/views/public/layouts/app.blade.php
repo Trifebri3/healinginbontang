@@ -19,14 +19,15 @@
 <meta name="geo.position" content="0.1333;117.5000">
 <meta name="ICBM" content="0.1333, 117.5000">
 
-<!-- Canonical URL -->
+<!-- Canonical URL & Agentic Discovery -->
 <link rel="canonical" href="{{ url()->current() }}">
 <link rel="alternate" type="text/plain" title="LLMs.txt" href="{{ url('/llms.txt') }}">
+<link rel="ard" type="application/json" href="{{ url('/.well-known/ard.json') }}">
 
 <!-- Favicon & Mobile Icons -->
 <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
-<link rel="preload" as="image" href="{{ asset('images/logo.webp') }}" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="{{ asset('images/logo-96.webp') }}" type="image/webp" fetchpriority="high">
 
 <!-- Open Graph / Meta (Facebook, WhatsApp Rich Preview, Instagram) -->
 <meta property="og:type" content="website">
@@ -210,6 +211,8 @@
 <!-- Performance Preconnects & Non-Blocking Font/CSS Loading -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube-nocookie.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link rel="preload" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=Inter:wght@400;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=Inter:wght@400;600;700;800&display=swap"></noscript>
 <link rel="preload" href="{{ asset('vendor/aos/aos.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -296,9 +299,16 @@
     <!-- Scripts (Deferred for Maximum Performance & Zero TBT) -->
     <script src="{{ asset('vendor/aos/aos.js') }}" defer></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            if (typeof AOS !== 'undefined') {
-                AOS.init({ duration: 800, once: true, offset: 50 });
+        window.addEventListener('load', function() {
+            var runAos = function() {
+                if (typeof AOS !== 'undefined') {
+                    AOS.init({ duration: 700, once: true, offset: 50 });
+                }
+            };
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(runAos, { timeout: 600 });
+            } else {
+                setTimeout(runAos, 150);
             }
         });
     </script>

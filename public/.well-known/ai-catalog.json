@@ -1,33 +1,57 @@
 {
-  "$schema": "https://agenticresourcediscovery.org/spec/v1.0/ai-catalog.json",
-  "name": "Healing in Bontang",
-  "description": "Layanan wisata bahari, paket snorkeling, tour operator, dan sewa kapal terpercaya di Kota Bontang, Kalimantan Timur.",
-  "url": "https://healinginbontang.com",
-  "api_version": "1.0",
-  "resources": [
+  "$schema": "https://agenticresourcediscovery.org/spec/v1.0/ard.json",
+  "specVersion": "1.0",
+  "host": "https://healinginbontang.com",
+  "entries": [
     {
-      "name": "Paket Wisata Bahari",
-      "type": "catalog",
-      "url": "https://healinginbontang.com/packages",
-      "description": "Daftar paket wisata bahari, snorkeling, penyeberangan Pulau Beras Basah, dan sewa kapal di Bontang."
-    },
-    {
-      "name": "Destinasi Wisata Bontang",
-      "type": "catalog",
-      "url": "https://healinginbontang.com/destinasi",
-      "description": "Panduan destinasi populer seperti Pulau Beras Basah, Pulau Segajah, dan Kampung Malahing."
-    },
-    {
-      "name": "LLMs Document",
-      "type": "documentation",
+      "identifier": "urn:air:healinginbontang.com:info:llms-txt",
+      "displayName": "Healing in Bontang — Ringkasan LLMs.txt",
+      "type": "text/markdown",
       "url": "https://healinginbontang.com/llms.txt",
-      "description": "Dokumen ringkasan profil bisnis untuk LLM dan AI Agents."
+      "representativeQueries": [
+        "paket wisata bahari dan snorkeling di Bontang",
+        "sewa kapal wisata Pulau Beras Basah dan Pulau Segajah",
+        "kontak reservasi WhatsApp Healing in Bontang"
+      ]
     },
     {
-      "name": "Sitemap XML",
-      "type": "sitemap",
+      "identifier": "urn:air:healinginbontang.com:info:llms-full-txt",
+      "displayName": "Healing in Bontang — Dokumentasi Lengkap LLMs",
+      "type": "text/markdown",
+      "url": "https://healinginbontang.com/llms-full.txt",
+      "representativeQueries": [
+        "harga lengkap paket snorkeling Bontang dan fasilitas kapal",
+        "spesifikasi armada KM Healing Bontang dan standar keselamatan BPBD"
+      ]
+    },
+    {
+      "identifier": "urn:air:healinginbontang.com:catalog:packages",
+      "displayName": "Katalog Paket Wisata Bahari Bontang",
+      "type": "text/html",
+      "url": "https://healinginbontang.com/packages",
+      "representativeQueries": [
+        "daftar harga paket snorkeling Bontang tanpa minimal peserta",
+        "paket family gathering dan penyeberangan Pulau Beras Basah"
+      ]
+    },
+    {
+      "identifier": "urn:air:healinginbontang.com:catalog:destinations",
+      "displayName": "Katalog Destinasi Wisata Kota Bontang",
+      "type": "text/html",
+      "url": "https://healinginbontang.com/destinasi",
+      "representativeQueries": [
+        "destinasi wisata laut populer di Bontang",
+        "info Pulau Segajah, Pulau Beras Basah, dan Kampung Malahing"
+      ]
+    },
+    {
+      "identifier": "urn:air:healinginbontang.com:seo:sitemap",
+      "displayName": "Sitemap XML Healing in Bontang",
+      "type": "application/xml",
       "url": "https://healinginbontang.com/sitemap.xml",
-      "description": "Peta situs XML seluruh halaman kanonikal website."
+      "representativeQueries": [
+        "peta situs URL kanonikal Healing in Bontang"
+      ]
     }
   ]
 }

@@ -14,7 +14,7 @@
     }
 
     $videoOrigin = urlencode(request()->getSchemeAndHttpHost());
-    $videoEmbedUrl = "https://www.youtube.com/embed/{$videoId}?autoplay=1&mute=1&loop=1&playlist={$videoId}&controls=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&enablejsapi=1&origin={$videoOrigin}";
+    $videoEmbedUrl = "https://www.youtube-nocookie.com/embed/{$videoId}?autoplay=1&mute=1&loop=1&playlist={$videoId}&controls=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&enablejsapi=1&origin={$videoOrigin}";
     $videoPosterUrl = "https://i.ytimg.com/vi/{$videoId}/maxresdefault.jpg";
     $heroPackages = \App\Models\TravelPackage::ordered()->get();
     
@@ -27,6 +27,10 @@
     $waNumber = $waClean;
     $waBaseUrl = "https://wa.me/{$waNumber}";
 @endphp
+
+@push('styles')
+<link rel="preload" as="image" href="{{ $videoPosterUrl }}" fetchpriority="high">
+@endpush
 
 <style>
     /* --- Hero Section: Seamless & Space-Saving --- */
