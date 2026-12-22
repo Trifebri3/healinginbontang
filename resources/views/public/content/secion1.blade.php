@@ -1,18 +1,17 @@
 @php
     $hero = \App\Models\HeroSetting::first();
 
-    // Format embed video
+    // Format embed video (mendukung watch?v=, youtu.be/, embed/, shorts/)
     $rawUrl = $hero->video_url ?? 'https://www.youtube.com/watch?v=fJA1kar8ihE';
-    if (strpos($rawUrl, 'watch?v=') !== false) {
-        $videoId = explode('v=', $rawUrl)[1];
-        $videoId = explode('&', $videoId)[0];
-    } elseif (strpos($rawUrl, 'youtu.be/') !== false) {
-        $videoId = explode('youtu.be/', $rawUrl)[1];
-    } else {
-        $videoId = last(explode('/', rtrim($rawUrl, '/')));
+    $videoId = 'fJA1kar8ihE';
+    if (preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $rawUrl, $matches)) {
+        $videoId = $matches[1];
     }
 
-    $videoEmbedUrl = "https://www.youtube-nocookie.com/embed/{$videoId}";
+    $videoOrigin = urlencode(request()->getSchemeAndHttpHost());
+    $videoEmbedUrl = "https://www.youtube.com/embed/{$videoId}?autoplay=1&mute=1&loop=1&playlist={$videoId}&controls=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&enablejsapi=1&origin={$videoOrigin}";
+    $videoPosterUrl = "https://i.ytimg.com/vi/{$videoId}/hqdefault.jpg";
+    $heroPackages = \App\Models\TravelPackage::ordered()->get();
     
     // Dynamic WhatsApp link from Admin Hero Setting
     $rawWa = $hero->wa_link ?? '6281252118668';
@@ -44,85 +43,29 @@
         width: 100%;
         height: 100%;
         z-index: 0;
+        overflow: hidden;
         pointer-events: none;
         background: transparent;
-    }
-
-    /* Video Lightbox Modal */
-    .hero-video-modal-backdrop {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(9, 18, 36, 0.88);
-        backdrop-filter: blur(8px);
-        z-index: 10000;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-    }
-    .hero-video-modal-backdrop.active {
-        display: flex;
-    }
-    .hero-video-modal-container {
-        position: relative;
-        width: 100%;
-        max-width: 820px;
-        aspect-ratio: 16 / 9;
-        background: #000000;
-        border-radius: 16px;
-        overflow: hidden;
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
-    }
-    .hero-video-modal-close {
-        position: absolute;
-        top: 12px;
-        right: 12px;
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.2);
-        backdrop-filter: blur(4px);
-        border: none;
-        color: #ffffff;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 10;
-        transition: background 0.2s;
-    }
-    .hero-video-modal-close:hover {
-        background: rgba(255, 255, 255, 0.4);
-    }
-    .hero-video-modal-body {
-        width: 100%;
-        height: 100%;
-    }
-    .hero-video-modal-body iframe {
-        width: 100%;
-        height: 100%;
-        border: none;
     }
 
     .video-wrapper iframe {
         position: absolute;
         top: 50%;
         left: 50%;
-        width: 100vw;
-        height: 56.25vw;
-        min-height: 100vh;
-        min-width: 177.77vh;
-        transform: translate(-50%, -50%);
-        opacity: 0.45;
-        object-fit: cover;
+        width: max(100vw, 177.78vh);
+        height: max(56.25vw, 100vh);
+        min-width: 100%;
+        min-height: 100%;
+        transform: translate(-50%, -50%) scale(1.12);
+        opacity: 0.72;
+        border: 0;
+        pointer-events: none;
     }
 
     .hero-overlay {
         position: absolute;
         inset: 0;
-        background: linear-gradient(180deg, rgba(9, 18, 36, 0.5) 0%, rgba(9, 18, 36, 0.85) 70%, #091224 100%);
+        background: linear-gradient(180deg, rgba(9, 18, 36, 0.25) 0%, rgba(9, 18, 36, 0.58) 70%, #091224 100%);
         z-index: 1;
     }
 
@@ -370,8 +313,14 @@
 </style>
 
 <section id="home" class="hero-section">
-    <div class="video-wrapper" id="hero-video-wrapper">
-        {{-- High performance ambient background; zero render-blocking YouTube requests --}}
+    <div class="video-wrapper" id="hero-video-wrapper" style="background: url('{{ $videoPosterUrl }}') center / cover no-repeat;">
+        <iframe
+            src="{{ $videoEmbedUrl }}"
+            title="{{ __('Video Latar Wisata Bahari Healing in Bontang') }}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            tabindex="-1"
+            aria-hidden="true"></iframe>
     </div>
 
     <div class="hero-overlay"></div>
@@ -400,22 +349,18 @@
 
         {{-- Quick Nav Buttons --}}
         <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 20px;">
-            <a href="#destinasi" style="color: #ffffff; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); padding: 6px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 700; text-decoration: none; transition: background 0.2s;">
-                {{ __('Jelajahi Destinasi') }}
+            <a href="#paket" style="color: #ffffff; background: #0284c7; border: 1px solid #38bdf8; padding: 7px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 700; text-decoration: none; transition: background 0.2s;">
+                {{ __('Lihat Harga & Fasilitas') }}
             </a>
-            <a href="#paket" style="color: #ffffff; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); padding: 6px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 700; text-decoration: none; transition: background 0.2s;">
-                {{ __('Lihat Paket Wisata') }}
+            <a href="#destinasi" style="color: #ffffff; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28); padding: 7px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 700; text-decoration: none; transition: background 0.2s;">
+                {{ __('Info Destinasi') }}
             </a>
-            <button type="button" onclick="playHeroVideo()" style="color: #ffffff; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.3); padding: 6px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s;">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                <span>{{ __('Tonton Video') }}</span>
-            </button>
-            <a href="{{ $waBaseUrl }}?text={{ urlencode(__('Halo Healing In Bontang, saya ingin konsultasi wisata di Kota Bontang')) }}" target="_blank" rel="noopener" style="color: #ffffff; background: rgba(16, 185, 129, 0.25); border: 1px solid rgba(16, 185, 129, 0.4); padding: 6px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 700; text-decoration: none; transition: background 0.2s;">
-                {{ __('Hubungi Kami via WhatsApp') }}
+            <a href="{{ $waBaseUrl }}?text={{ urlencode(__('Halo Healing In Bontang, saya ingin booking paket wisata di Kota Bontang')) }}" target="_blank" rel="noopener" style="color: #ffffff; background: rgba(16, 185, 129, 0.3); border: 1px solid rgba(16, 185, 129, 0.55); padding: 7px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 700; text-decoration: none; transition: background 0.2s;">
+                {{ __('Booking via WhatsApp') }}
             </a>
         </div>
 
-        {{-- Form Pencarian Cepat --}}
+        {{-- Form Booking Cepat (Harga Langsung Terlihat, Tanpa Minimal Peserta) --}}
         <div class="search-bar-seamless">
             <div class="search-inputs-row">
                 {{-- Field 1: Layanan --}}
@@ -425,12 +370,14 @@
                             <path d="M2 21h20M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.26.59 4.39 1.62 6.22"></path>
                             <path d="M12 10V2"></path>
                         </svg>
-                        {{ __('Layanan Wisata') }}
+                        {{ __('Layanan & Harga') }}
                     </label>
                     <select id="wa-layanan" class="field-input">
                         <option value="">{{ __('Pilih paket wisata') }}</option>
-                        @foreach (\App\Models\TravelPackage::ordered()->get() as $package)
-                            <option value="{{ $package->name }}">{{ $package->name }}</option>
+                        @foreach ($heroPackages as $package)
+                            <option value="{{ $package->name }} (Rp {{ number_format($package->current_price, 0, ',', '.') }}/orang)">
+                                {{ $package->name }} — Rp {{ number_format($package->current_price, 0, ',', '.') }}/orang
+                            </option>
                         @endforeach
                     </select>
                 </div>
@@ -456,12 +403,12 @@
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                             <circle cx="9" cy="7" r="4"></circle>
                         </svg>
-                        {{ __('Peserta') }}
+                        {{ __('Peserta (Tanpa Minimal)') }}
                     </label>
                     <div class="stepper-row">
                         <button type="button" class="stepper-btn" onclick="adjustPax(-1)" aria-label="Kurang">-</button>
-                        <span class="stepper-text" id="pax-display">2 {{ __('orang') }}</span>
-                        <input type="hidden" id="wa-pax" value="2">
+                        <span class="stepper-text" id="pax-display">1 {{ __('orang') }}</span>
+                        <input type="hidden" id="wa-pax" value="1">
                         <button type="button" class="stepper-btn" onclick="adjustPax(1)" aria-label="Tambah">+</button>
                     </div>
                 </div>
@@ -471,12 +418,19 @@
                 <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.246 2.248 3.484 5.232 3.484 8.412-.003 6.557-5.338 11.892-11.893 11.892-1.997-.001-3.951-.5-5.688-1.448l-6.309 1.656zm6.29-4.171c1.567.93 3.107 1.403 4.803 1.405 5.311 0 9.634-4.323 9.637-9.635.001-2.574-1.003-4.993-2.827-6.816-1.824-1.824-4.242-2.827-6.814-2.828-5.313 0-9.637 4.324-9.639 9.636-.001 1.77.475 3.493 1.378 5.027l-.992 3.621 3.714-.974zm11.235-7.147c-.302-.151-1.787-.882-2.063-.982-.277-.1-.478-.151-.68.151-.202.302-.782.982-.958 1.183-.176.201-.352.226-.654.076-.302-.151-1.274-.469-2.426-1.496-.897-.8-1.502-1.788-1.678-2.089-.176-.302-.019-.465.132-.615.136-.135.302-.352.453-.529.151-.176.201-.302.302-.503.101-.201.05-.377-.026-.528-.075-.151-.68-1.634-.932-2.237-.245-.588-.495-.508-.68-.517-.175-.008-.377-.01-.578-.01-.201 0-.528.075-.805.377-.277.301-1.057 1.031-1.057 2.515 0 1.485 1.082 2.918 1.232 3.119.151.201 2.13 3.253 5.16 4.561.721.311 1.282.497 1.719.637.724.232 1.384.2 1.905.122.58-.087 1.787-.73 2.039-1.433.252-.704.252-1.308.176-1.433-.075-.126-.277-.201-.579-.352z"/>
                 </svg>
-                <span>{{ __('Cari & Pesan Sekarang') }}</span>
+                <span>{{ __('Booking via WhatsApp') }}</span>
             </button>
         </div>
 
-        {{-- 3 Nilai Utama: Zero Emojis, Clean SVGs --}}
+        {{-- Nilai Utama: Tanpa Minimal Peserta, Clean SVGs --}}
         <div class="trust-bar-minimal">
+            <div class="trust-pill" style="background: rgba(16, 185, 129, 0.22); border-color: rgba(16, 185, 129, 0.45); color: #d1fae5;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <span>{{ __('Tanpa Minimal Peserta') }}</span>
+            </div>
             <div class="trust-pill">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
@@ -500,20 +454,8 @@
     </div>
 </section>
 
-{{-- Video Lightbox Modal --}}
-<div id="hero-video-modal" class="hero-video-modal-backdrop" onclick="closeHeroVideo(event)">
-    <div class="hero-video-modal-container">
-        <button type="button" class="hero-video-modal-close" onclick="closeHeroVideoDirect()" aria-label="{{ __('Tutup Video') }}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
-        <div class="hero-video-modal-body" id="hero-video-iframe-slot">
-            {{-- Injected dynamically only when user clicks 'Tonton Video' --}}
-        </div>
-    </div>
-</div>
-
 <script>
-    let currentPax = 2;
+    let currentPax = 1;
     function adjustPax(delta) {
         currentPax = Math.max(1, Math.min(50, currentPax + delta));
         document.getElementById('pax-display').innerText = currentPax + " {{ __('orang') }}";
@@ -526,47 +468,16 @@
         }
         const layanan = document.getElementById('wa-layanan').value;
         const tanggal = document.getElementById('wa-tanggal').value;
-        const pax = document.getElementById('wa-pax').value || '2';
+        const pax = document.getElementById('wa-pax').value || '1';
         const nomorAdmin = "{{ $waNumber }}";
 
-        const text = `Halo Healing In Bontang, saya ingin memesan paket wisata.%0A%0A` +
+        const text = `Halo Healing In Bontang, saya ingin booking paket wisata.%0A%0A` +
                      `Paket Wisata: ${layanan || 'Paket Pilihan'}%0A` +
                      `Tanggal Keberangkatan: ${tanggal}%0A` +
-                     `Jumlah Peserta: ${pax} orang.%0A%0A` +
+                     `Jumlah Peserta: ${pax} orang (tanpa minimal peserta).%0A%0A` +
                      `Mohon informasi ketersediaan dan proses pemesanannya. Terima kasih.`;
 
         const waUrl = `https://wa.me/${nomorAdmin}?text=${text}`;
         window.open(waUrl, '_blank');
-    }
-
-    // Modal Video Control: Zero third-party cookies on page load, Zero TBT, 100 Best Practices
-    const videoEmbedBaseUrl = "{{ $videoEmbedUrl }}";
-
-    function playHeroVideo() {
-        const modal = document.getElementById('hero-video-modal');
-        const slot = document.getElementById('hero-video-iframe-slot');
-        if (modal && slot) {
-            slot.innerHTML = `<iframe src="${videoEmbedBaseUrl}?autoplay=1&rel=0&modestbranding=1" title="{{ __('Video Wisata Bahari Healing in Bontang') }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-            modal.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-    }
-
-    function closeHeroVideoDirect() {
-        const modal = document.getElementById('hero-video-modal');
-        const slot = document.getElementById('hero-video-iframe-slot');
-        if (modal) {
-            modal.classList.remove('active');
-            document.body.style.overflow = '';
-        }
-        if (slot) {
-            slot.innerHTML = '';
-        }
-    }
-
-    function closeHeroVideo(e) {
-        if (e.target.id === 'hero-video-modal') {
-            closeHeroVideoDirect();
-        }
     }
 </script>

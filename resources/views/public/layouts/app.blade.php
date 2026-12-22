@@ -179,6 +179,14 @@
         },
         {
           "@@type": "Question",
+          "name": "Apakah ada minimal peserta untuk paket wisata?",
+          "acceptedAnswer": {
+            "@@type": "Answer",
+            "text": "Tidak ada minimal peserta. Healing in Bontang melayani perjalanan mulai dari 1 orang peserta maupun rombongan keluarga dan instansi."
+          }
+        },
+        {
+          "@@type": "Question",
           "name": "Bagaimana cara melakukan pemesanan paket wisata?",
           "acceptedAnswer": {
             "@@type": "Answer",

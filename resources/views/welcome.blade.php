@@ -14,11 +14,11 @@
         {{-- 01. Beranda – Tentang Healing In Bontang & Pencarian Cepat --}}
         @include('public.content.secion1')
 
-        {{-- 02. Destinasi Wisata Kota Bontang (Termasuk Pondok Pasilan) --}}
-        @include('public.content.secion7')
-
-        {{-- 03. Paket Wisata Healing In Bontang --}}
+        {{-- 02. Paket Wisata / Jasa Healing In Bontang --}}
         @include('public.content.secion3')
+
+        {{-- 03. Destinasi Wisata Kota Bontang (Termasuk Pondok Pasilan) --}}
+        @include('public.content.secion7')
 
         {{-- 04. Testimoni Pelanggan --}}
         @include('public.content.secion9')

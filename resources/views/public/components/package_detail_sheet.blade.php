@@ -558,7 +558,7 @@
                 <span>•</span>
                 <span class="sheet-meta-pill">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
-                    <span>Min. 2 Orang (Bisa Rombongan)</span>
+                    <span>{{ __('Tanpa Minimal Peserta (Mulai 1 Orang)') }}</span>
                 </span>
                 <span>•</span>
                 <span class="sheet-meta-pill">

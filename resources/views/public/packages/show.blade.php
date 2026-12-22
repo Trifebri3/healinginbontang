@@ -59,10 +59,13 @@
                     @endif
                 </div>
 
-                 <!-- Description Section -->
+                 <!-- Description & Inline Facilities Section -->
                 <div class="description-card">
-                    <h2 class="description-title">{{ __('Deskripsi Paket') }}</h2>
+                    <h2 class="description-title">{{ __('Deskripsi & Info Paket') }}</h2>
                     <div class="description-content">
+                        <p style="background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;">
+                            {{ __('Tanpa Minimal Peserta — bisa berangkat mulai 1 orang maupun rombongan.') }}
+                        </p>
                         <p>
                             {{ __('Jelajahi keindahan alam Kota Bontang dengan paket eksklusif kami.') }}
                             {{ __('Nikmati fasilitas terbaik dan pemandu profesional selama perjalanan Anda.') }}
@@ -70,6 +73,40 @@
                         @if(isset($package->getAttributes()['description']) && $package->description)
                             <p>{{ $package->description }}</p>
                         @endif
+                    </div>
+                </div>
+
+                <div class="description-card">
+                    <h2 class="description-title">{{ __('Fasilitas Paket') }}</h2>
+                    <div class="description-content">
+                        <p style="font-weight:700;color:#166534;margin-bottom:8px;">{{ __('Termasuk:') }}</p>
+                        <ul style="padding-left:18px;color:#334155;font-size:14px;line-height:1.8;margin-bottom:16px;">
+                            <li>{{ __('Sewa kapal wisata PP & bahan bakar') }}</li>
+                            <li>{{ __('Pelampung (life jacket) SNI dewasa & anak') }}</li>
+                            <li>{{ __('Peralatan snorkeling (masker & snorkel)') }}</li>
+                            <li>{{ __('Pemandu wisata & nahkoda lokal berlisensi') }}</li>
+                            <li>{{ __('Kotak P3K laut & standar keamanan BPBD') }}</li>
+                            <li>{{ __('Dokumentasi foto selama trip') }}</li>
+                        </ul>
+                        <p style="font-weight:700;color:#475569;margin-bottom:8px;">{{ __('Tidak Termasuk:') }}</p>
+                        <ul style="padding-left:18px;color:#64748b;font-size:14px;line-height:1.8;margin-bottom:0;">
+                            <li>{{ __('Pengeluaran & belanja pribadi') }}</li>
+                            <li>{{ __('Transportasi dari luar kota ke pelabuhan Bontang') }}</li>
+                            <li>{{ __('Tips sukarela untuk pemandu/crew') }}</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="description-card">
+                    <h2 class="description-title">{{ __('Alur Perjalanan (Itinerary)') }}</h2>
+                    <div class="description-content">
+                        <ul style="padding-left:18px;color:#334155;font-size:14px;line-height:1.8;margin-bottom:0;">
+                            <li><strong>08.00–08.30 WITA:</strong> {{ __('Titik kumpul di Dermaga Tanjung Laut & briefing keselamatan') }}</li>
+                            <li><strong>08.30–09.30 WITA:</strong> {{ __('Penyeberangan kapal wisata menuju destinasi') }}</li>
+                            <li><strong>09.30–12.00 WITA:</strong> {{ __('Snorkeling, eksplorasi bawah laut & foto underwater') }}</li>
+                            <li><strong>12.00–13.30 WITA:</strong> {{ __('Santap siang & santai di pantai') }}</li>
+                            <li><strong>13.30–15.00 WITA:</strong> {{ __('Kembali ke Dermaga Tanjung Laut') }}</li>
+                        </ul>
                     </div>
                 </div>
             </div>

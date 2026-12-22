@@ -74,14 +74,22 @@
                         </a>
 
                         <div style="padding: 16px; display: flex; flex-direction: column; flex: 1;">
-                            <h2 style="font-family: 'Inter', sans-serif; font-size: 1.1rem; font-weight: 800; margin: 0 0 6px; line-height: 1.35;">
-                                <a href="{{ route('recommendations.show', $item->slug) }}" style="color: #0f172a; text-decoration: none;">
-                                    {{ $item->title }}
-                                </a>
+                            <h2 style="font-family: 'Inter', sans-serif; font-size: 1.1rem; font-weight: 800; margin: 0 0 6px; line-height: 1.35; color: #0f172a;">
+                                {{ $item->title }}
                             </h2>
-                            <p style="font-size: 0.82rem; color: #64748b; line-height: 1.45; margin: 0 0 10px; flex: 1;">
-                                {{ Str::limit($item->short_description, 110) }}
+                            @if(!empty($item->price_range))
+                                <div style="display: inline-flex; align-self: flex-start; background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; font-size: 0.78rem; font-weight: 800; padding: 3px 9px; border-radius: 6px; margin-bottom: 8px;">
+                                    {{ $item->price_range }}
+                                </div>
+                            @endif
+                            <p style="font-size: 0.82rem; color: #475569; line-height: 1.48; margin: 0 0 8px; flex: 1;">
+                                {{ $item->short_description }}
                             </p>
+                            @if(!empty($item->content))
+                                <p style="font-size: 0.78rem; color: #64748b; line-height: 1.45; margin: 0 0 10px;">
+                                    {{ strip_tags($item->content) }}
+                                </p>
+                            @endif
 
                             @if($item->location)
                                 <div style="display: flex; align-items: center; gap: 5px; font-size: 0.76rem; color: #0284c7; font-weight: 600; margin-bottom: 14px;">

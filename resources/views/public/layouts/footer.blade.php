@@ -170,7 +170,7 @@
                     <li><a href="{{ route('destinations.index') }}">{{ __('Destinasi Wisata') }}</a></li>
                     @php
                         $rekomSetting = \App\Models\RecommendationSetting::first();
-                        $showRekom = !$rekomSetting || $rekomSetting->is_active;
+                        $showRekom = (!$rekomSetting || $rekomSetting->is_active) && \App\Models\Recommendation::active()->exists();
                     @endphp
                     @if($showRekom)
                         <li><a href="{{ route('recommendations.index') }}">{{ __('Rekomendasi Bontang') }}</a></li>
@@ -191,7 +191,7 @@
             +{{ substr($footerWaNumber, 0, 2) }} {{ substr($footerWaNumber, 2, 3) }}-{{ substr($footerWaNumber, 5, 4) }}-{{ substr($footerWaNumber, 9) }}
         </a>
     </p>
-    <p>Email: <a href="mailto:hello@healinginbontang.com" style="color: #94a3b8; text-decoration: none;">healinginbontang@gmail.com</a></p>
+    <p>Email: <a href="mailto:healinginbontang@gmail.com" style="color: #94a3b8; text-decoration: none;">healinginbontang@gmail.com</a></p>
 </div>
 
 

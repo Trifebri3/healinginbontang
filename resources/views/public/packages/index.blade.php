@@ -62,7 +62,11 @@
                             @endif
                         </div>
                         <h3 class="tour-title">{{ $item->name }}</h3>
-                        
+
+                        <div style="display:inline-flex;align-items:center;gap:5px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;margin-bottom:10px;width:fit-content;">
+                            <span>{{ __('Tanpa Minimal Peserta • Mulai 1 Orang') }}</span>
+                        </div>
+
                         <div class="tour-price">
                             @if($item->old_price)
                                 <span class="tour-price-old">Rp {{ number_format($item->old_price, 0, ',', '.') }}</span>
@@ -72,19 +76,21 @@
                                 <small class="text-muted">{{ __('/orang') }}</small>
                             </div>
                         </div>
+
+                        <ul style="list-style:none;padding:10px 12px;margin:0 0 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;">
+                            <li>&#10003; {{ __('Kapal wisata PP, BBM & nahkoda berlisensi') }}</li>
+                            <li>&#10003; {{ __('Pelampung SNI & peralatan snorkeling') }}</li>
+                            <li>&#10003; {{ __('Pemandu lokal, kotak P3K & dokumentasi foto') }}</li>
+                        </ul>
+
+                        <p style="font-size:11px;color:#64748b;margin:0 0 12px;line-height:1.4;">
+                            <strong>{{ __('Jadwal:') }}</strong> 08.00–15.00 WITA • {{ __('Dermaga Tanjung Laut') }}<br>
+                            <strong>{{ __('Belum termasuk:') }}</strong> {{ __('belanja pribadi & transport luar kota.') }}
+                        </p>
                         
-                        @php
-                            $pkgImgUrl = $item->image ? asset('storage/' . $item->image) : asset('images/kapal.jpg');
-                            $pkgPrice = number_format($item->current_price, 0, ',', '.');
-                            $pkgOldPrice = $item->old_price ? number_format($item->old_price, 0, ',', '.') : null;
-                        @endphp
-                        <div class="tour-actions mt-3">
-                            <button type="button" class="tour-button-outline"
-                                    onclick='openPkgSheet(@json($item), "{{ $pkgImgUrl }}", "{{ $pkgPrice }}", "{{ $pkgOldPrice }}", "{{ route("packages.show", $item->slug) }}")'>
-                                {{ __('Detail') }}
-                            </button>
-                            <a href="https://wa.me/6281252118668?text={{ urlencode(__('Halo Healing In Bontang, saya ingin memesan paket wisata ' . $item->name . '. Mohon informasi ketersediaan dan proses pemesanannya. Terima kasih.')) }}" target="_blank" rel="noopener noreferrer" class="tour-button-fill">
-                                {{ __('Reservasi') }}
+                        <div class="tour-actions mt-3" style="grid-template-columns: 1fr;">
+                            <a href="https://wa.me/6281252118668?text={{ urlencode(__('Halo Healing In Bontang, saya ingin booking paket wisata ' . $item->name . ' (Rp ' . number_format($item->current_price, 0, ',', '.') . '/orang). Mohon info ketersediaan jadwal.')) }}" target="_blank" rel="noopener noreferrer" class="tour-button-fill" style="background:#16a34a;">
+                                {{ __('Booking via WhatsApp') }}
                             </a>
                         </div>
                     </div>
@@ -114,8 +120,6 @@
         @endif
     </div>
 </section>
-
-@include('public.components.package_detail_sheet')
 
 <style>
 /* ============================================

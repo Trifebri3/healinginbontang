@@ -4,16 +4,9 @@
     $headerWaClean = preg_replace('/[^0-9]/', '', $headerWa);
     $headerWaNumber = !empty($headerWaClean) ? $headerWaClean : '6281252118668';
 
-    // Status Rekomendasi (Bisa diaktifkan/dinonaktifkan dari Admin)
+    // Status Rekomendasi (Hanya tampil jika aktif di Admin DAN memiliki data)
     $rekomSetting = App\Models\RecommendationSetting::first();
-    $showRekom = !$rekomSetting || $rekomSetting->is_active;
-
-    // Ambil data promo aktif untuk dropdown
-    $activePromos = App\Models\Promo::where('is_active', true)
-                                    ->where('end_date', '>', now())
-                                    ->orderBy('created_at', 'desc')
-                                    ->take(3)
-                                    ->get();
+    $showRekom = (!$rekomSetting || $rekomSetting->is_active) && App\Models\Recommendation::active()->exists();
 @endphp
 
 <header class="site-header">
@@ -28,34 +21,15 @@
         <nav id="nav-menu" class="nav-wrapper">
             <ul class="nav-list">
                 <li><a href="{{ url('/#home') }}" class="nav-link" data-section="home">{{ __('Home') }}</a></li>
-                <li><a href="{{ route('packages.index') }}" class="nav-link">{{ __('Paket Wisata') }}</a></li>
+                <li><a href="{{ url('/#paket') }}" class="nav-link" data-section="paket">{{ __('Paket Wisata') }}</a></li>
                 <li><a href="{{ url('/#destinasi') }}" class="nav-link" data-section="destinasi">{{ __('Destinasi') }}</a></li>
-
-                @if($activePromos->count() > 0)
-                <li class="dropdown">
-                    <a href="{{ url('/#promo') }}" class="dropbtn nav-link" data-section="promo">
-                        {{ __('Promo') }}
-                        <svg class="dropdown-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                            <path d="M6 9l6 6 6-6"/>
-                        </svg>
-                    </a>
-                    <ul class="dropdown-content">
-                        @foreach($activePromos as $promo)
-                            <li><a href="{{ url('/#promo') }}">{{ $promo->title }}</a></li>
-                        @endforeach
-                    </ul>
-                </li>
-                @else
-                    <li><a href="{{ url('/#promo') }}" class="nav-link" data-section="promo">{{ __('Promo') }}</a></li>
-                @endif
-
-                <li><a href="{{ url('/#statistik') }}" class="nav-link" data-section="tentang">{{ __('Tentang Kami') }}</a></li>
+                <li><a href="{{ url('/#keunggulan') }}" class="nav-link" data-section="keunggulan">{{ __('Tentang Kami') }}</a></li>
                 <li><a href="{{ url('/#unit-kapal') }}" class="nav-link" data-section="unit-kapal">{{ __('Unit Kapal') }}</a></li>
                 <li><a href="{{ url('/#testimoni') }}" class="nav-link" data-section="testimoni">{{ __('Testimoni') }}</a></li>
                 @if($showRekom)
                     <li><a href="{{ url('/#rekomendasi') }}" class="nav-link" data-section="rekomendasi">{{ __('Rekomendasi') }}</a></li>
                 @endif
-                <li><a href="{{ route('galleries.index') }}" class="nav-link">{{ __('Galeri') }}</a></li>
+                <li><a href="{{ url('/#galeri') }}" class="nav-link" data-section="galeri">{{ __('Galeri') }}</a></li>
                 <li><a href="{{ route('posts.index') }}" class="nav-link">{{ __('Blog') }}</a></li>
                 <li><a href="{{ url('/#kontak') }}" class="nav-link" data-section="kontak">{{ __('Kontak') }}</a></li>
             </ul>
@@ -454,7 +428,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // --- 5. DETEKSI SCROLL UNTUK HIGHLIGHT MENU (REDUCED THROTTLE) ---
     function updateActiveLinkOnScroll() {
-        const sections = ['home', 'destinasi', 'promo', 'statistik', 'unit-kapal', 'testimoni', 'kontak'];
+        const sections = ['home', 'paket', 'destinasi', 'testimoni', 'unit-kapal', 'keunggulan', 'galeri', 'rekomendasi', 'artikel', 'kontak'];
         let currentSection = '';
         const scrollPosition = window.scrollY + 120;
 
